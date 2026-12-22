@@ -32,7 +32,12 @@ footer { margin-top: 1.2rem; color: rgba(255,255,255,0.78); font-size: 0.75rem; 
 .song > .pic { grid-column: 2; grid-row: 1 / span 3; display: block; width: 8.2rem; aspect-ratio: 4 / 3; border-radius: 0.6rem; overflow: hidden; background: #0b1130; }
 .song > .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .song:hover > .pic img { transform: scale(1.06); }
-@media (max-width: 520px) { .song { grid-template-columns: minmax(0, 1fr) 6.2rem; } .song > .pic { width: 6.2rem; grid-row: 1 / span 2; align-self: start; } .song > .acts { grid-column: 1 / -1; } .btn { padding: 0.3rem 0.65rem; } }
+h2.grp { color: #ffcf4a; font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
+.who { color: #ffcf4a; }
+.song:not(:has(> .pic)) { grid-template-columns: minmax(0, 1fr); }
+.song.wait { border-style: dashed; }
+.song.wait > .name:hover { text-decoration: none; }
+@media (max-width: 520px) { .song:has(> .pic) { grid-template-columns: minmax(0, 1fr) 6.2rem; } .song > .pic { width: 6.2rem; grid-row: 1 / span 2; align-self: start; } .song > .acts { grid-column: 1 / -1; } .btn { padding: 0.3rem 0.65rem; } }
 @media (prefers-reduced-motion: reduce) { .song > .pic img { transition: none; } }
 /*/art*/
 </style>
@@ -40,13 +45,84 @@ footer { margin-top: 1.2rem; color: rgba(255,255,255,0.78); font-size: 0.75rem; 
 <body>
 <main>
 <h1>צלילי מנשה: סרטוני זיכרון לשירים</h1>
-<p><span class="count">38 שירים</span>, לכל שורה בשיר תמונה שמספרת אותה, כדי שהמילים ייזכרו.</p>
+<p><span class="count">48 שירים</span>, לכל שורה בשיר תמונה שמספרת אותה, כדי שהמילים ייזכרו.</p>
 <div class="how">
-<p class="styles"><b style="color:#ffcf4a">חדש: ציור חי.</b> כל שורה היא ציור מונפש, והציור עצמו הופך לשורה הבאה. בכל שיר אפשר לעבור בין "ציור חי" ל"אימוג'י".</p>
+<p class="styles"><b style="color:#ffcf4a">חדש: ציור חי.</b> כל שורה היא ציור מונפש, והציור עצמו הופך לשורה הבאה. בשירים המצוירים אפשר לעבור בין "ציור חי" ל"אימוג'י".</p>
 <p>בכל שיר יש גם שני מתגים: עם מילים או בלי מילים, ופלייבק עם שירת המקהלה או פלייבק בלבד.</p>
 <p>הרצועה של התמונות מתחת לשיר היא כל השיר, שורה אחרי שורה. לחיצה על תמונה קופצת לשורה שלה.</p>
-<p>לכל 38 השירים יש גם סרטון מוכן (עם מילים ועם שירת המקהלה), וכולם גם <a href="https://drive.google.com/drive/folders/1JuYHvQtMRQPIxbpp4INhaobhmvfseeP4" target="_blank" rel="noopener" style="color:#ffcf4a">בתיקייה אחת להורדה</a>.</p>
+<p>ל-38 מהשירים יש גם סרטון מוכן (עם מילים ועם שירת המקהלה), וכולם גם <a href="https://drive.google.com/drive/folders/1JuYHvQtMRQPIxbpp4INhaobhmvfseeP4" target="_blank" rel="noopener" style="color:#ffcf4a">בתיקייה אחת להורדה</a>.</p>
 </div>
+<h2 class="grp">הגשש החיוור - ים המלח</h2>
+<ul>
+<li class="song">
+  <a class="name" href="hamangina-hi-shekovaat/22-Dec-26-hamangina-hi-shekovaat.html">1. המנגינה היא שקובעת</a>
+  <div class="meta"><span class="who">כולם</span><span>3:35 דקות</span><span>58 שורות</span></div>
+  <div class="acts"><a class="btn" href="hamangina-hi-shekovaat/22-Dec-26-hamangina-hi-shekovaat.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+<li class="song">
+  <a class="name" href="zot-shemeal/22-Dec-26-zot-shemeal.html">2. זאת שמעל לכל המצופה</a>
+  <div class="meta"><span class="who">כולם</span><span>2:24 דקות</span><span>28 שורות</span></div>
+  <div class="acts"><a class="btn" href="zot-shemeal/22-Dec-26-zot-shemeal.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+<li class="song wait">
+  <span class="name">3. תן לשים את הראש על דיונה</span>
+  <div class="meta"><span class="who">כולם</span></div>
+  <div class="acts"><span class="soon">מחכים להקלטה של המקהלה</span></div>
+</li>
+<li class="song">
+  <a class="name" href="ovdim-aleinu/22-Dec-26-ovdim-aleinu.html">4. עובדים עלינו עבודה עברית</a>
+  <div class="meta"><span class="who">כולם</span><span>1:58 דקות</span><span>23 שורות</span></div>
+  <div class="acts"><a class="btn" href="ovdim-aleinu/22-Dec-26-ovdim-aleinu.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+<li class="song">
+  <a class="name" href="ma-hu-ose-la/22-Dec-26-ma-hu-ose-la.html">5. מה הוא עושה לה</a>
+  <div class="meta"><span class="who">בנים</span><span>3:59 דקות</span><span>52 שורות</span></div>
+  <div class="acts"><a class="btn" href="ma-hu-ose-la/22-Dec-26-ma-hu-ose-la.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+<li class="song">
+  <a class="name" href="betty-bam/22-Dec-26-betty-bam.html">6. בטי בם</a>
+  <div class="meta"><span class="who">כולם</span><span>2:59 דקות</span><span>46 שורות</span></div>
+  <div class="acts"><a class="btn" href="betty-bam/22-Dec-26-betty-bam.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+<li class="song">
+  <a class="name" href="halah/22-Dec-26-halah.html">7. הלאה</a>
+  <div class="meta"><span class="who">סולנים</span><span>3:02 דקות</span><span>45 שורות</span></div>
+  <div class="acts"><a class="btn" href="halah/22-Dec-26-halah.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+<li class="song">
+  <a class="name" href="mayim-ledavid/22-Dec-26-mayim-ledavid.html">8. מחרוזת מים לדוד המלך</a>
+  <div class="meta"><span class="who">כולם</span><span>4:11 דקות</span><span>62 שורות</span></div>
+  <div class="acts"><a class="btn" href="mayim-ledavid/22-Dec-26-mayim-ledavid.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+<li class="song">
+  <a class="name" href="lu-yehi/22-Dec-26-lu-yehi.html">9. לו יהי</a>
+  <div class="meta"><span class="who">כולם</span><span>3:55 דקות</span><span>55 שורות</span></div>
+  <div class="acts"><a class="btn" href="lu-yehi/22-Dec-26-lu-yehi.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+</ul>
+<h2 class="grp">מופע משירי רחל שפירא</h2>
+<ul>
+<li class="song">
+  <a class="name" href="rak-etmol/22-Dec-26-rak-etmol.html">רק אתמול</a>
+  <div class="meta"><span>2:47 דקות</span><span>33 שורות</span></div>
+  <div class="acts"><a class="btn" href="rak-etmol/22-Dec-26-rak-etmol.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+</ul>
+<h2 class="grp">מופע הרכבים</h2>
+<ul>
+<li class="song">
+  <a class="name" href="laof/15-Dec-26-laof.html">לעוף</a>
+  <div class="meta"><span>3:25 דקות</span><span>50 שורות</span></div>
+  <div class="acts"><a class="btn" href="laof/15-Dec-26-laof.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1blWIeGs9MDXcv9e2rzuxx7K6nBNnLuO6/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="laof/15-Dec-26-laof.html" tabindex="-1" aria-hidden="true"><img src="art/covers/laof.jpg" alt="" loading="lazy" width="520" height="390"></a>
+</li>
+<li class="song">
+  <a class="name" href="i-yarok-bayam/22-Dec-26-i-yarok-bayam.html">אי ירוק בים</a>
+  <div class="meta"><span>3:36 דקות</span><span>48 שורות</span></div>
+  <div class="acts"><a class="btn" href="i-yarok-bayam/22-Dec-26-i-yarok-bayam.html">לנגן ולתרגל</a><span class="soon">ציור חי בדרך</span></div>
+</li>
+</ul>
+<h2 class="grp">כל שאר השירים</h2>
 <ul>
 <li class="song">
   <a class="name" href="abba-sipur/15-Dec-26-abba-sipur.html">אבא סיפור</a>
@@ -203,12 +279,6 @@ footer { margin-top: 1.2rem; color: rgba(255,255,255,0.78); font-size: 0.75rem; 
   <div class="meta"><span>2:11 דקות</span><span>17 שורות</span></div>
   <div class="acts"><a class="btn" href="lach-yerushalayim/15-Dec-26-lach-yerushalayim.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1Gh_EK4ZeJIdY3mmk9Gg00e_VLUHLbqss/view" target="_blank" rel="noopener">סרטון</a></div>
   <a class="pic" href="lach-yerushalayim/15-Dec-26-lach-yerushalayim.html" tabindex="-1" aria-hidden="true"><img src="art/covers/lach-yerushalayim.jpg" alt="" loading="lazy" width="520" height="390"></a>
-</li>
-<li class="song">
-  <a class="name" href="laof/15-Dec-26-laof.html">לעוף</a>
-  <div class="meta"><span>3:25 דקות</span><span>50 שורות</span></div>
-  <div class="acts"><a class="btn" href="laof/15-Dec-26-laof.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1blWIeGs9MDXcv9e2rzuxx7K6nBNnLuO6/view" target="_blank" rel="noopener">סרטון</a></div>
-  <a class="pic" href="laof/15-Dec-26-laof.html" tabindex="-1" aria-hidden="true"><img src="art/covers/laof.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="machrozet-beni-berman/15-Dec-26-machrozet-beni-berman.html">מחרוזת בני ברמן</a>
