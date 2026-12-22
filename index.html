@@ -26,6 +26,15 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .btn:focus-visible, .name:focus-visible { outline: 3px solid #8bc6ff; outline-offset: 2px; }
 .soon { color: rgba(255,255,255,0.78); font-size: 0.8rem; }
 footer { margin-top: 1.2rem; color: rgba(255,255,255,0.78); font-size: 0.75rem; }
+/*art*/
+.song { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.8rem; align-items: center; }
+.song > .name, .song > .meta, .song > .acts { grid-column: 1; }
+.song > .pic { grid-column: 2; grid-row: 1 / span 3; display: block; width: 8.2rem; aspect-ratio: 4 / 3; border-radius: 0.6rem; overflow: hidden; background: #0b1130; }
+.song > .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.song:hover > .pic img { transform: scale(1.06); }
+@media (max-width: 520px) { .song { grid-template-columns: minmax(0, 1fr) 6.2rem; } .song > .pic { width: 6.2rem; grid-row: 1 / span 2; align-self: start; } .song > .acts { grid-column: 1 / -1; } .btn { padding: 0.3rem 0.65rem; } }
+@media (prefers-reduced-motion: reduce) { .song > .pic img { transition: none; } }
+/*/art*/
 </style>
 </head>
 <body>
@@ -33,7 +42,8 @@ footer { margin-top: 1.2rem; color: rgba(255,255,255,0.78); font-size: 0.75rem; 
 <h1>צלילי מנשה: סרטוני זיכרון לשירים</h1>
 <p><span class="count">38 שירים</span>, לכל שורה בשיר תמונה שמספרת אותה, כדי שהמילים ייזכרו.</p>
 <div class="how">
-<p>בכל שיר יש שני מתגים: עם מילים או בלי מילים, ופלייבק עם שירת המקהלה או פלייבק בלבד.</p>
+<p class="styles"><b style="color:#ffcf4a">חדש: ציור חי.</b> כל שורה היא ציור מונפש, והציור עצמו הופך לשורה הבאה. בכל שיר אפשר לעבור בין "ציור חי" ל"אימוג'י".</p>
+<p>בכל שיר יש גם שני מתגים: עם מילים או בלי מילים, ופלייבק עם שירת המקהלה או פלייבק בלבד.</p>
 <p>הרצועה של התמונות מתחת לשיר היא כל השיר, שורה אחרי שורה. לחיצה על תמונה קופצת לשורה שלה.</p>
 <p>לכל 38 השירים יש גם סרטון מוכן (עם מילים ועם שירת המקהלה), וכולם גם <a href="https://drive.google.com/drive/folders/1JuYHvQtMRQPIxbpp4INhaobhmvfseeP4" target="_blank" rel="noopener" style="color:#ffcf4a">בתיקייה אחת להורדה</a>.</p>
 </div>
@@ -42,191 +52,229 @@ footer { margin-top: 1.2rem; color: rgba(255,255,255,0.78); font-size: 0.75rem; 
   <a class="name" href="abba-sipur/15-Dec-26-abba-sipur.html">אבא סיפור</a>
   <div class="meta"><span>3:15 דקות</span><span>32 שורות</span></div>
   <div class="acts"><a class="btn" href="abba-sipur/15-Dec-26-abba-sipur.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/12JrIugpiPHi6x8LYHK1pI3LwlkLaXqHI/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="abba-sipur/15-Dec-26-abba-sipur.html" tabindex="-1" aria-hidden="true"><img src="art/covers/abba-sipur.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="ahuvat-hasapan/15-Dec-26-ahuvat-hasapan.html">אהובת הספן</a>
   <div class="meta"><span>2:41 דקות</span><span>25 שורות</span></div>
   <div class="acts"><a class="btn" href="ahuvat-hasapan/15-Dec-26-ahuvat-hasapan.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/11JX2b8SFpQTIcfXlb7TbaTmAAWv5mtpf/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="ahuvat-hasapan/15-Dec-26-ahuvat-hasapan.html" tabindex="-1" aria-hidden="true"><img src="art/covers/ahuvat-hasapan.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="ohev-lihyot-babayit/15-Dec-26-ohev-lihyot-babayit.html">אוהב להיות בבית</a>
   <div class="meta"><span>2:20 דקות</span><span>22 שורות</span></div>
   <div class="acts"><a class="btn" href="ohev-lihyot-babayit/15-Dec-26-ohev-lihyot-babayit.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1wJfDcgmUD6xQE_9qlkdMsStJ5Z6A8Uhg/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="ohev-lihyot-babayit/15-Dec-26-ohev-lihyot-babayit.html" tabindex="-1" aria-hidden="true"><img src="art/covers/ohev-lihyot-babayit.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="acharei-hanetzach/15-Dec-26-acharei-hanetzach.html">אחרי הנצח</a>
   <div class="meta"><span>3:45 דקות</span><span>44 שורות</span></div>
   <div class="acts"><a class="btn" href="acharei-hanetzach/15-Dec-26-acharei-hanetzach.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1jNXzBqkb5CV0NfTF6nv_rYUX92gYpTEb/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="acharei-hanetzach/15-Dec-26-acharei-hanetzach.html" tabindex="-1" aria-hidden="true"><img src="art/covers/acharei-hanetzach.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="acharei-esrim-shana/15-Dec-26-acharei-esrim-shana.html">אחרי עשרים שנה</a>
   <div class="meta"><span>4:09 דקות</span><span>48 שורות</span></div>
   <div class="acts"><a class="btn" href="acharei-esrim-shana/15-Dec-26-acharei-esrim-shana.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1G7qLosraDJh4lUyf4FlAdQ6fAjQU1Tjd/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="acharei-esrim-shana/15-Dec-26-acharei-esrim-shana.html" tabindex="-1" aria-hidden="true"><img src="art/covers/acharei-esrim-shana.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="ein-lach-ma-lidog/15-Dec-26-ein-lach-ma-lidog.html">אין לך מה לדאוג</a>
   <div class="meta"><span>2:54 דקות</span><span>31 שורות</span></div>
   <div class="acts"><a class="btn" href="ein-lach-ma-lidog/15-Dec-26-ein-lach-ma-lidog.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1vO2rHDb3ORFdNO6ukfV4rRe171cuMA74/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="ein-lach-ma-lidog/15-Dec-26-ein-lach-ma-lidog.html" tabindex="-1" aria-hidden="true"><img src="art/covers/ein-lach-ma-lidog.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="al-tishte-baahava/15-Dec-26-al-tishte-baahava.html">אל תשטה באהבה</a>
   <div class="meta"><span>2:36 דקות</span><span>30 שורות</span></div>
   <div class="acts"><a class="btn" href="al-tishte-baahava/15-Dec-26-al-tishte-baahava.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1JkZBTraZkf5wG6ByAFxAM7qrEJf_8wBp/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="al-tishte-baahava/15-Dec-26-al-tishte-baahava.html" tabindex="-1" aria-hidden="true"><img src="art/covers/al-tishte-baahava.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="im-ata-basviva/15-Dec-26-im-ata-basviva.html">אם אתה בסביבה</a>
   <div class="meta"><span>0:28 דקות</span><span>4 שורות</span></div>
   <div class="acts"><a class="btn" href="im-ata-basviva/15-Dec-26-im-ata-basviva.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1KhjDILgS_ztFVXmONE2NHmj2ELJwFrwa/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="im-ata-basviva/15-Dec-26-im-ata-basviva.html" tabindex="-1" aria-hidden="true"><img src="art/covers/im-ata-basviva.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="im-tirtzi/15-Dec-26-im-tirtzi.html">אם תרצי</a>
   <div class="meta"><span>2:51 דקות</span><span>44 שורות</span></div>
   <div class="acts"><a class="btn" href="im-tirtzi/15-Dec-26-im-tirtzi.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1vExExEQoeowDT4LnBVl6rIuKNrCq_6F9/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="im-tirtzi/15-Dec-26-im-tirtzi.html" tabindex="-1" aria-hidden="true"><img src="art/covers/im-tirtzi.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="ima-adama/15-Dec-26-ima-adama.html">אמא אדמה</a>
   <div class="meta"><span>3:52 דקות</span><span>23 שורות</span></div>
   <div class="acts"><a class="btn" href="ima-adama/15-Dec-26-ima-adama.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1vqM31RQoRlUKjxBozyFhnFtyPsDB2os5/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="ima-adama/15-Dec-26-ima-adama.html" tabindex="-1" aria-hidden="true"><img src="art/covers/ima-adama.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="ani-veata/15-Dec-26-ani-veata.html">אני ואתה</a>
   <div class="meta"><span>2:48 דקות</span><span>19 שורות</span></div>
   <div class="acts"><a class="btn" href="ani-veata/15-Dec-26-ani-veata.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1cDfPOpx7JUQ0ne8M0rJrUdklg979bMhH/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="ani-veata/15-Dec-26-ani-veata.html" tabindex="-1" aria-hidden="true"><img src="art/covers/ani-veata.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="ani-chai-keesev-bar/15-Dec-26-ani-chai-keesev-bar.html">אני חי כעשב בר</a>
   <div class="meta"><span>2:48 דקות</span><span>24 שורות</span></div>
   <div class="acts"><a class="btn" href="ani-chai-keesev-bar/15-Dec-26-ani-chai-keesev-bar.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1tHNpP89QJLy88SIgcpx8EtzEUGlzNt9w/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="ani-chai-keesev-bar/15-Dec-26-ani-chai-keesev-bar.html" tabindex="-1" aria-hidden="true"><img src="art/covers/ani-chai-keesev-bar.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="arim-roshi/15-Dec-26-arim-roshi.html">ארים ראשי</a>
   <div class="meta"><span>4:01 דקות</span><span>24 שורות</span></div>
   <div class="acts"><a class="btn" href="arim-roshi/15-Dec-26-arim-roshi.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1PZ2jRef9IXvWMa5R53Ibpu80WabQazre/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="arim-roshi/15-Dec-26-arim-roshi.html" tabindex="-1" aria-hidden="true"><img src="art/covers/arim-roshi.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="gara-mul-hamayim/15-Dec-26-gara-mul-hamayim.html">גרה מול המים</a>
   <div class="meta"><span>2:56 דקות</span><span>20 שורות</span></div>
   <div class="acts"><a class="btn" href="gara-mul-hamayim/15-Dec-26-gara-mul-hamayim.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1kOv996nC_Akct7Gixu0J9Gkdd0bFRmOQ/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="gara-mul-hamayim/15-Dec-26-gara-mul-hamayim.html" tabindex="-1" aria-hidden="true"><img src="art/covers/gara-mul-hamayim.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="haish-hahu/15-Dec-26-haish-hahu.html">האיש ההוא</a>
   <div class="meta"><span>0:35 דקות</span><span>8 שורות</span></div>
   <div class="acts"><a class="btn" href="haish-hahu/15-Dec-26-haish-hahu.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1jO9xz71re0AxVCG3vDiAfbKQa5d4pnKD/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="haish-hahu/15-Dec-26-haish-hahu.html" tabindex="-1" aria-hidden="true"><img src="art/covers/haish-hahu.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="hachnisini/15-Dec-26-hachnisini.html">הכניסיני תחת כנפך</a>
   <div class="meta"><span>3:50 דקות</span><span>25 שורות</span></div>
   <div class="acts"><a class="btn" href="hachnisini/15-Dec-26-hachnisini.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1QaNzVEm6fkzALOtZGBEaXRvJKJxvHuht/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="hachnisini/15-Dec-26-hachnisini.html" tabindex="-1" aria-hidden="true"><img src="art/covers/hachnisini.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="chalomot/15-Dec-26-chalomot.html">חלומות</a>
   <div class="meta"><span>2:45 דקות</span><span>29 שורות</span></div>
   <div class="acts"><a class="btn" href="chalomot/15-Dec-26-chalomot.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1li_zTu85D4zx7t1pIA7htuf7qcuEPSK4/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="chalomot/15-Dec-26-chalomot.html" tabindex="-1" aria-hidden="true"><img src="art/covers/chalomot.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="yeled-hasade/15-Dec-26-yeled-hasade.html">ילד השדה</a>
   <div class="meta"><span>3:28 דקות</span><span>22 שורות</span></div>
   <div class="acts"><a class="btn" href="yeled-hasade/15-Dec-26-yeled-hasade.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1GfV5FM4ZOBwU7vWL8J6uoBzI1FmeozrP/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="yeled-hasade/15-Dec-26-yeled-hasade.html" tabindex="-1" aria-hidden="true"><img src="art/covers/yeled-hasade.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="yaldut-nishkachat/15-Dec-26-yaldut-nishkachat.html">ילדות נשכחת</a>
   <div class="meta"><span>3:00 דקות</span><span>45 שורות</span></div>
   <div class="acts"><a class="btn" href="yaldut-nishkachat/15-Dec-26-yaldut-nishkachat.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1ggaSIqqAXFD_ADc9K4pebNQ05-VB1ySx/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="yaldut-nishkachat/15-Dec-26-yaldut-nishkachat.html" tabindex="-1" aria-hidden="true"><img src="art/covers/yaldut-nishkachat.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="yamim-shel-sheket/15-Dec-26-yamim-shel-sheket.html">ימים של שקט</a>
   <div class="meta"><span>4:09 דקות</span><span>47 שורות</span></div>
   <div class="acts"><a class="btn" href="yamim-shel-sheket/15-Dec-26-yamim-shel-sheket.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1q4O_0NDAYeuataTzUqrmy0vFhaW3suTy/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="yamim-shel-sheket/15-Dec-26-yamim-shel-sheket.html" tabindex="-1" aria-hidden="true"><img src="art/covers/yamim-shel-sheket.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="yerushalayim-shel-zahav/15-Dec-26-yerushalayim-shel-zahav.html">ירושלים של זהב</a>
   <div class="meta"><span>3:41 דקות</span><span>16 שורות</span></div>
   <div class="acts"><a class="btn" href="yerushalayim-shel-zahav/15-Dec-26-yerushalayim-shel-zahav.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1K03Hw_J_kODN5MLwnFMBD2SdlSc-4_ya/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="yerushalayim-shel-zahav/15-Dec-26-yerushalayim-shel-zahav.html" tabindex="-1" aria-hidden="true"><img src="art/covers/yerushalayim-shel-zahav.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="yesh-bi-ahava/15-Dec-26-yesh-bi-ahava.html">יש בי אהבה</a>
   <div class="meta"><span>3:03 דקות</span><span>31 שורות</span></div>
   <div class="acts"><a class="btn" href="yesh-bi-ahava/15-Dec-26-yesh-bi-ahava.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1lhJrbHlc4IArVuWstkW_IRuzZl_UpbPg/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="yesh-bi-ahava/15-Dec-26-yesh-bi-ahava.html" tabindex="-1" aria-hidden="true"><img src="art/covers/yesh-bi-ahava.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="kocho-shel-meshorer/15-Dec-26-kocho-shel-meshorer.html">כוחו של משורר</a>
   <div class="meta"><span>3:35 דקות</span><span>35 שורות</span></div>
   <div class="acts"><a class="btn" href="kocho-shel-meshorer/15-Dec-26-kocho-shel-meshorer.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1s2XjsEunWfKRUPAu2BuX9GvYaf1g3FfZ/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="kocho-shel-meshorer/15-Dec-26-kocho-shel-meshorer.html" tabindex="-1" aria-hidden="true"><img src="art/covers/kocho-shel-meshorer.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="kmo-esev-benisan/15-Dec-26-kmo-esev-benisan.html">כמו עשב בניסן</a>
   <div class="meta"><span>3:41 דקות</span><span>32 שורות</span></div>
   <div class="acts"><a class="btn" href="kmo-esev-benisan/15-Dec-26-kmo-esev-benisan.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1WsdtXIWmiWHAn95Lf7CWLnMRLJS9OAVU/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="kmo-esev-benisan/15-Dec-26-kmo-esev-benisan.html" tabindex="-1" aria-hidden="true"><img src="art/covers/kmo-esev-benisan.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="leechad-hachayalim/15-Dec-26-leechad-hachayalim.html">לאחד החיילים</a>
   <div class="meta"><span>2:17 דקות</span><span>26 שורות</span></div>
   <div class="acts"><a class="btn" href="leechad-hachayalim/15-Dec-26-leechad-hachayalim.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/13wPtPmEtu25dPP4lM1i3oLwZPKpPX60w/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="leechad-hachayalim/15-Dec-26-leechad-hachayalim.html" tabindex="-1" aria-hidden="true"><img src="art/covers/leechad-hachayalim.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="lach-yerushalayim/15-Dec-26-lach-yerushalayim.html">לך ירושלים</a>
   <div class="meta"><span>2:11 דקות</span><span>17 שורות</span></div>
   <div class="acts"><a class="btn" href="lach-yerushalayim/15-Dec-26-lach-yerushalayim.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1Gh_EK4ZeJIdY3mmk9Gg00e_VLUHLbqss/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="lach-yerushalayim/15-Dec-26-lach-yerushalayim.html" tabindex="-1" aria-hidden="true"><img src="art/covers/lach-yerushalayim.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="laof/15-Dec-26-laof.html">לעוף</a>
   <div class="meta"><span>3:25 דקות</span><span>50 שורות</span></div>
   <div class="acts"><a class="btn" href="laof/15-Dec-26-laof.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1blWIeGs9MDXcv9e2rzuxx7K6nBNnLuO6/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="laof/15-Dec-26-laof.html" tabindex="-1" aria-hidden="true"><img src="art/covers/laof.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="machrozet-beni-berman/15-Dec-26-machrozet-beni-berman.html">מחרוזת בני ברמן</a>
   <div class="meta"><span>4:47 דקות</span><span>61 שורות</span></div>
   <div class="acts"><a class="btn" href="machrozet-beni-berman/15-Dec-26-machrozet-beni-berman.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/148L7EXUvXqlv0VsyDbu1yKc6YOvzwLhu/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="machrozet-beni-berman/15-Dec-26-machrozet-beni-berman.html" tabindex="-1" aria-hidden="true"><img src="art/covers/machrozet-beni-berman.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="machrozet-gavrielovitch/15-Dec-26-machrozet-gavrielovitch.html">מחרוזת גבריאלובית</a>
   <div class="meta"><span>6:18 דקות</span><span>47 שורות</span></div>
   <div class="acts"><a class="btn" href="machrozet-gavrielovitch/15-Dec-26-machrozet-gavrielovitch.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/14gf_0aNcyMEn2rJ1MD18XD4e4NpkeTgP/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="machrozet-gavrielovitch/15-Dec-26-machrozet-gavrielovitch.html" tabindex="-1" aria-hidden="true"><img src="art/covers/machrozet-gavrielovitch.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="michtav-leachi/15-Dec-26-michtav-leachi.html">מכתב לאחי</a>
   <div class="meta"><span>2:43 דקות</span><span>23 שורות</span></div>
   <div class="acts"><a class="btn" href="michtav-leachi/15-Dec-26-michtav-leachi.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1jQA2rDAEfjjybm64geBZ1jlNLNlVPl7g/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="michtav-leachi/15-Dec-26-michtav-leachi.html" tabindex="-1" aria-hidden="true"><img src="art/covers/michtav-leachi.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="nechama/15-Dec-26-nechama.html">נחמה</a>
   <div class="meta"><span>2:43 דקות</span><span>43 שורות</span></div>
   <div class="acts"><a class="btn" href="nechama/15-Dec-26-nechama.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1K9LfjyDlYLDZcClb_7BMUBrl4Wtpf03N/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="nechama/15-Dec-26-nechama.html" tabindex="-1" aria-hidden="true"><img src="art/covers/nechama.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="sfinoteha/15-Dec-26-sfinoteha.html">ספינותיה</a>
   <div class="meta"><span>1:36 דקות</span><span>11 שורות</span></div>
   <div class="acts"><a class="btn" href="sfinoteha/15-Dec-26-sfinoteha.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1OnRfct4IMt7OjwWcEHXbsr3AYJp5Jp3W/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="sfinoteha/15-Dec-26-sfinoteha.html" tabindex="-1" aria-hidden="true"><img src="art/covers/sfinoteha.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="uf-gozal/15-Dec-26-uf-gozal.html">עוף גוזל</a>
   <div class="meta"><span>4:37 דקות</span><span>43 שורות</span></div>
   <div class="acts"><a class="btn" href="uf-gozal/15-Dec-26-uf-gozal.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/14oRjVUjObnn05LHJTCR_0Eb9khR4M0Ws/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="uf-gozal/15-Dec-26-uf-gozal.html" tabindex="-1" aria-hidden="true"><img src="art/covers/uf-gozal.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="erev-mul-hagilad/15-Dec-26-erev-mul-hagilad.html">ערב מול הגלעד</a>
   <div class="meta"><span>3:02 דקות</span><span>23 שורות</span></div>
   <div class="acts"><a class="btn" href="erev-mul-hagilad/15-Dec-26-erev-mul-hagilad.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/18l-dEQQYNEExzcue5rgCT2kESACdKIfU/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="erev-mul-hagilad/15-Dec-26-erev-mul-hagilad.html" tabindex="-1" aria-hidden="true"><img src="art/covers/erev-mul-hagilad.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="tze-mize/15-Dec-26-tze-mize.html">צא מזה</a>
   <div class="meta"><span>3:06 דקות</span><span>29 שורות</span></div>
   <div class="acts"><a class="btn" href="tze-mize/15-Dec-26-tze-mize.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1DnTo2a6qO377q1wZCaktZsifnrk0OEzd/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="tze-mize/15-Dec-26-tze-mize.html" tabindex="-1" aria-hidden="true"><img src="art/covers/tze-mize.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="kufsat-tzvaim/15-Dec-26-kufsat-tzvaim.html">קופסת צבעים</a>
   <div class="meta"><span>3:48 דקות</span><span>25 שורות</span></div>
   <div class="acts"><a class="btn" href="kufsat-tzvaim/15-Dec-26-kufsat-tzvaim.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1XXcCuU5MoHG3QxLJdBtzFav-EdX1_aLM/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="kufsat-tzvaim/15-Dec-26-kufsat-tzvaim.html" tabindex="-1" aria-hidden="true"><img src="art/covers/kufsat-tzvaim.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="kafe-turki/15-Dec-26-kafe-turki.html">קפה טורקי - מחרוזת</a>
   <div class="meta"><span>3:46 דקות</span><span>29 שורות</span></div>
   <div class="acts"><a class="btn" href="kafe-turki/15-Dec-26-kafe-turki.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/19GQlR52kWSKnQ-1scN5eHuzFgYVFpRcU/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="kafe-turki/15-Dec-26-kafe-turki.html" tabindex="-1" aria-hidden="true"><img src="art/covers/kafe-turki.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 <li class="song">
   <a class="name" href="ratz-elayich/15-Dec-26-ratz-elayich.html">רץ אליך</a>
   <div class="meta"><span>1:32 דקות</span><span>23 שורות</span></div>
   <div class="acts"><a class="btn" href="ratz-elayich/15-Dec-26-ratz-elayich.html">לנגן ולתרגל</a><a class="btn vid" href="https://drive.google.com/file/d/1sbjMZYgLkYkdUfCQX56zow4Jw49sRtNw/view" target="_blank" rel="noopener">סרטון</a></div>
+  <a class="pic" href="ratz-elayich/15-Dec-26-ratz-elayich.html" tabindex="-1" aria-hidden="true"><img src="art/covers/ratz-elayich.jpg" alt="" loading="lazy" width="520" height="390"></a>
 </li>
 </ul>
 <footer>המילים והתזמון מהשירים שעברו את בדיקת המילים והתזמון של 14 עד 17 בדצמבר.</footer>
