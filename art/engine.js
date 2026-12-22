@@ -359,7 +359,10 @@ function thumb(g, W, H, k, n = 0, o = {}) { const S = cur, j = S.beats.findIndex
 window.ART = {
   register: (slug, def) => { songs[slug] = def; }, songs,
   load: (slug, SONG) => { cur = songs[slug] ? setup(SONG, songs[slug]) : null; return cur; },
-  get song() { return cur; }, frame, thumb, viewFor, key, linkFor,
+  get song() { return cur; }, frame,
+  /* the moment whose picture is the cover: the opening picture when it is complete. Shown before anyone presses play */
+  get coverT() { const [b, n] = cur.beats, p = (cur.def.scenes.intro || {}).poster ?? .82; return clamp(p * b.end, 0, Math.max(0, n.t0 - .02)); },
+  thumb, viewFor, key, linkFor,
   kit: { TAU, clamp, lerp, inv, smooth, ramp, ease, spring, bump, rng, hash, noise, mix, alpha, dark, light, ramps, Sh, P, ell, rr, poly, curve, blob, star, heart, drop, leaf, arc: arcSh, taper, warp, move, morph, along, fill, shade, stroke, drawOn, glow, at, clip, cam, layer, group, texture, finish, sky, stars, cloud, moon, sun, faceOn, snap, tile, still, wave, waveY, sea, hill, hillY, grass, cypress, tree, house, bird, butterfly, fish, flower, flame, note, person, hand, eye, L, halfDiag },
 };
 })();
