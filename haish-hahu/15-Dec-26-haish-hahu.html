@@ -235,7 +235,7 @@ body.render .progress { display: block; }
 <audio id="aVocals" preload="auto" src="audio/vocals.mp3"></audio>
 <audio id="aPlayback" preload="auto" src="audio/playback.mp3"></audio>
 
-<script src="../art/engine.js?v=bca104f36e"></script>
+<script src="../art/engine.js?v=9b139abf6d"></script>
 <script src="../art/haish-hahu.js?v=9af92216f7"></script>
 <script>
 const SONG = {"id": "72fc3925-dc29-4a2e-8265-279d4b4c6048", "title": "האיש ההוא", "choir": "צלילי מנשה", "duration": 35.054, "intro": ["1f468", "1f469"], "sections": [{"label": "בית 1", "type": "verse"}], "lines": [{"s": 1.56, "e": 6.73, "sec": 0, "icons": ["23f3", "1f469"], "words": [{"w": "חלף", "s": 1.56, "e": 2.38}, {"w": "הזמן", "s": 2.38, "e": 3.04}, {"w": "אישה", "s": 4.06, "e": 4.7}, {"w": "יפה", "s": 4.7, "e": 5.54}, {"w": "את", "s": 6.16, "e": 6.73}]}, {"s": 6.78, "e": 11.91, "sec": 0, "icons": ["2764", "1fa79"], "words": [{"w": "בחום", "s": 6.78, "e": 7.38}, {"w": "הלב", "s": 7.38, "e": 7.98}, {"w": "גופך", "s": 9.06, "e": 10.06}, {"w": "לך", "s": 10.06, "e": 10.54}, {"w": "דואב", "s": 10.96, "e": 11.91}]}, {"s": 13.16, "e": 14.97, "sec": 0, "icons": ["1f525", "2764"], "words": [{"w": "אש", "s": 13.16, "e": 13.44}, {"w": "בוערת", "s": 13.44, "e": 14.36}, {"w": "בך", "s": 14.36, "e": 14.97}]}, {"s": 15.34, "e": 17.75, "sec": 0, "icons": ["26c8", "1f319"], "words": [{"w": "ליל", "s": 15.34, "e": 15.8}, {"w": "סוער", "s": 15.8, "e": 16.86}, {"w": "לך", "s": 16.86, "e": 17.75}]}, {"s": 17.82, "e": 20.25, "sec": 0, "icons": ["2753", "1f468"], "words": [{"w": "מה", "s": 17.82, "e": 18.36}, {"w": "עשה", "s": 18.36, "e": 19.38}, {"w": "לך", "s": 19.38, "e": 20.25}]}, {"s": 20.4, "e": 22.37, "sec": 0, "icons": ["1f494", "1f4a5"], "words": [{"w": "הכל", "s": 20.4, "e": 20.94}, {"w": "נשבר", "s": 20.94, "e": 21.9}, {"w": "בך", "s": 21.9, "e": 22.37}]}, {"s": 22.8, "e": 26.77, "sec": 0, "icons": ["1f570", "1f305"], "words": [{"w": "יום", "s": 22.8, "e": 23.46}, {"w": "ויום", "s": 23.46, "e": 24.7}, {"w": "לך", "s": 24.7, "e": 25.26}, {"w": "אחכה", "s": 25.74, "e": 26.77}]}, {"s": 27.82, "e": 31.77, "sec": 0, "icons": ["1f30d", "1f6b6"], "words": [{"w": "אם", "s": 27.82, "e": 28.42}, {"w": "תרצי", "s": 28.42, "e": 28.98}, {"w": "עולם", "s": 28.98, "e": 30.36}, {"w": "אחצה", "s": 30.92, "e": 31.77}]}], "imgBase": "img/"};
@@ -297,6 +297,23 @@ function paintArt(t) {
   // a slow phone gets a slightly softer picture instead of a jerky one
   artMs += performance.now() - t0; if (++artN === 40) { const avg = artMs / artN; if (avg > 20 && artDpr > .8) artDpr = Math.max(.75, artDpr * .8); artMs = artN = 0; }
 }
+/* paint the coming pictures ahead of time, off screen, so that no picture has to build its scenery at the moment it appears.
+   One step at a time and only when the page is idle; while the song plays only the very next picture is prepared, and never during a transition */
+const warm = { cv: null, g: null, done: new Set(), on: false };
+function warmNext() {
+  if (!artOn || document.hidden) return null; const B = ART.song.beats, now = active.currentTime || 0, playing = !active.paused; let j0 = 0; for (let j = 0; j < B.length; j++) if (B[j].t0 <= now) j0 = j;
+  if (playing && B[j0 + 1] && (now < B[j0].t0 + B[j0].D || B[j0 + 1].t0 - now < .5)) return null;
+  for (let i = 0; i < B.length; i++) { const j = playing ? j0 + 1 + i : (j0 + i) % B.length, b = B[j]; if (!b || (playing && i > 0)) break; const a = B[j - 1]; for (const [k, t] of [[(a ? a.k : '') + '>' + b.k, b.t0 + b.D * .5], [b.k + '1', b.t0 + b.D + (b.t1 - b.t0 - b.D) * .25], [b.k + '2', b.t0 + b.D + (b.t1 - b.t0 - b.D) * .8]]) if (!warm.done.has(k)) return [k, Math.min(t, SONG.duration)]; }
+  return null;
+}
+function warmUp() {
+  if (warm.on || RENDER || !artOk || window.__nowarm) return; warm.on = true;
+  const idleCall = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 60);
+  const step = () => { if (!artOk) return; const n = warmNext(); if (!n) return void setTimeout(() => idleCall(step), 400);
+    if (!warm.cv) { warm.cv = document.createElement('canvas'); warm.g = warm.cv.getContext('2d', { alpha: false }); } if (warm.cv.width !== artCv.width || warm.cv.height !== artCv.height) { warm.cv.width = artCv.width; warm.cv.height = artCv.height; }
+    warm.done.add(n[0]); try { ART.frame(warm.g, warm.cv.width, warm.cv.height, n[1]); } catch (e) { console.warn('warm up', n[0], e.message); } setTimeout(() => idleCall(step), 40); };
+  setTimeout(() => idleCall(step), 500);
+}
 const thumbs = new Map();
 function thumbFor(ln, w, h) {
   const k = ART.song.def.lines[ART.key(ln)], id = k + w;
@@ -316,7 +333,7 @@ function setPics(mode, save = true) {
   document.body.classList.toggle('art', artOn);
   document.querySelectorAll('[data-pics]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pics === 'art') === artOn)));
   if (save) try { localStorage.setItem('mv-pics', mode); } catch (e) {}
-  if (artOn) drawThumbs();
+  if (artOn) { drawThumbs(); warmUp(); }
   shown.key = ''; shown.cur = '';
 }
 
