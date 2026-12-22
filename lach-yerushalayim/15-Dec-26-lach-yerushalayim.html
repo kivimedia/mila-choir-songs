@@ -655,7 +655,7 @@ let began = false;
 function ready() {
   if (began) return;
   const v = elFor('vocals'), okV = v.readyState >= 3, okP = A.playback.readyState >= 3;
-  if (okV && okP) setStatus('מוכן. לחצו על הניגון.');
+  if (okV && okP) setStatus(`מוכן: ${audioLabel()}. לחצו על הניגון.`); // names what is picked (a part's load must not hide the choice)
   else setStatus(`טוען את השמע... ${okV ? 'השירה מוכנה' : 'שירה'} · ${okP ? 'הפלייבק מוכן' : 'פלייבק'}`);
 }
 function wire(a) {
