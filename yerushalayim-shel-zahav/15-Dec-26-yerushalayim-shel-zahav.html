@@ -155,6 +155,8 @@ body.nolyrics .next .txt { display: none; }
 .seg.seg3 { grid-template-columns: 1fr 1fr 1fr; }
 .seg.seg3 button { font-size: 15px; padding: 11px 2px; white-space: nowrap; }
 .seg button:disabled { color: rgba(255,255,255,.65); cursor: default; }
+#partSeg { grid-template-columns: repeat(var(--n, 5), 1fr); }
+#partSeg button { font-size: 15px; padding: 11px 2px; white-space: nowrap; }
 .abhint { grid-column: 2; margin: 2px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
 .abhint.on { color: var(--gold); }
 .seekbox { position: relative; min-width: 0; }
@@ -236,6 +238,9 @@ body.render .progress { display: block; }
           <button data-audio="playback" aria-pressed="false">פלייבק בלבד</button>
         </div>
       </div>
+      <div class="sw" id="partRow" hidden><span class="k">קול</span>
+        <div class="seg" id="partSeg" role="group" aria-label="איזה קול לשמוע"></div>
+      </div>
       <div class="sw" id="abRow"><span class="k">חזרה</span>
         <div class="seg seg3" role="group" aria-label="חזרה על קטע">
           <button id="abA" aria-pressed="false">A · מכאן</button>
@@ -273,8 +278,20 @@ try {
   if (!qs.has('audio') && localStorage.getItem('mv-audio') === 'playback') audioMode = 'playback';
 } catch (e) {}
 
+// Voice parts: the choir's own soprano/alto/tenor/bass recordings, only those that line up with this page's clock.
+// A part's audio is fetched the first time it is picked; the pick is remembered for every song.
+const PARTS = ["alto"];
+const VNAME = { soprano: 'סופרן', alto: 'אלט', tenor: 'טנור', bass: 'בס' };
+let part = 'all';
+try { const p = qs.get('part') || localStorage.getItem('mv-part'); if (PARTS.includes(p)) part = p; } catch (e) {}
 const A = { vocals: $('aVocals'), playback: $('aPlayback') };
-let active = A[audioMode];
+function partEl(v) {
+  if (!A['p:' + v]) { const a = new Audio(); a.preload = 'auto'; a.src = `audio/part-${v}.mp3`; A['p:' + v] = a; if (typeof wire === 'function' && !RENDER) wire(a); }
+  return A['p:' + v];
+}
+const elFor = mode => mode === 'playback' ? A.playback : part === 'all' ? A.vocals : partEl(part);
+const audioLabel = () => audioMode === 'playback' ? 'פלייבק בלבד - עכשיו אתם שרים' : part === 'all' ? 'פלייבק + שירה של המקהלה' : `קול ה${VNAME[part]}`;
+let active = RENDER ? A.vocals : elFor(audioMode);
 let clock = { t: 0, at: performance.now(), last: -1 };
 let renderT = 0;
 let shown = { kind: '', idx: -2, lyrics: null };
@@ -601,28 +618,65 @@ function setLyrics(on) {
   try { localStorage.setItem('mv-lyrics', on ? '1' : '0'); } catch (e) {}
   shown.key = '';
 }
+let pending = null; // the recording being switched to while it loads (the old one keeps playing meanwhile)
 function setAudio(mode) {
-  if (mode === audioMode && active === A[mode]) return;
-  const t = nowT();
-  const wasPlaying = !active.paused;
-  const prev = active;
+  const next = elFor(mode);
   audioMode = mode;
-  active = A[mode];
-  prev.pause();
-  try { active.currentTime = t; } catch (e) {}
-  clock = { t, at: performance.now(), last: -1 };
-  if (wasPlaying) active.play().catch(() => {});
   document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === mode)));
   try { localStorage.setItem('mv-audio', mode); } catch (e) {}
-  if (wasPlaying) setStatus(mode === 'vocals' ? 'מנגן: פלייבק + שירה של המקהלה' : 'מנגן: פלייבק בלבד - עכשיו אתם שרים');
-  else setStatus(mode === 'vocals' ? 'נבחר: פלייבק + שירה של המקהלה. לחצו על הניגון.' : 'נבחר: פלייבק בלבד. לחצו על הניגון.');
-  setPlayIcon();
+  showParts();
+  if (next === active) { pending = null; return; }
+  const label = audioLabel();
+  const swap = () => {
+    if (pending !== next) return; // another choice came in while this one loaded
+    pending = null;
+    const t = nowT(), wasPlaying = !active.paused, prev = active;
+    prev.pause(); active = next;
+    try { active.currentTime = t; } catch (e) {}
+    clock = { t, at: performance.now(), last: -1 };
+    if (wasPlaying) { active.play().catch(() => {}); setStatus('מנגן: ' + label); }
+    else setStatus(`נבחר: ${label}. לחצו על הניגון.`);
+    setPlayIcon();
+  };
+  pending = next;
+  if (next.readyState >= 1) swap();
+  else { setStatus(`טוען את ${label}...`); next.addEventListener('loadedmetadata', swap, { once: true }); }
+}
+function setPart(v) {
+  part = v;
+  try { localStorage.setItem('mv-part', v); } catch (e) {}
+  setAudio('vocals'); // a part is heard with the singing, so picking one also turns the singing on
+}
+function showParts() {
+  const row = $('partRow'); row.hidden = !PARTS.length;
+  document.querySelectorAll('[data-part]').forEach(b => b.setAttribute('aria-pressed', String(audioMode === 'vocals' && b.dataset.part === part)));
+}
+let began = false;
+function ready() {
+  if (began) return;
+  const v = elFor('vocals'), okV = v.readyState >= 3, okP = A.playback.readyState >= 3;
+  if (okV && okP) setStatus('מוכן. לחצו על הניגון.');
+  else setStatus(`טוען את השמע... ${okV ? 'השירה מוכנה' : 'שירה'} · ${okP ? 'הפלייבק מוכן' : 'פלייבק'}`);
+}
+function wire(a) {
+  a.addEventListener('play', setPlayIcon);
+  a.addEventListener('pause', setPlayIcon);
+  a.addEventListener('pause', () => { if (a === active && !a.ended) setStatus('בהשהיה. לחצו על הניגון כדי להמשיך.'); });
+  a.addEventListener('play', () => { began = true; });
+  a.addEventListener('ended', () => {
+    if (a === active && AB.a !== null && AB.b !== null) { seekTo(AB.a); AB.last = AB.a; active.play().catch(() => {}); return; } // a part that ends with the song still repeats
+    if (a !== active) return;
+    seekTo(0); active.play().then(() => setStatus('השיר נגמר ומתחיל שוב מההתחלה. לעצירה לחצו על ההשהיה.')) // starts over by itself until stop is pressed
+      .catch(() => { setPlayIcon(); setStatus('השיר נגמר. לחצו על הניגון כדי לשמוע שוב.'); });
+  });
+  a.addEventListener('error', () => { if (a === active || a === pending) setStatus('לא הצלחנו לטעון את השמע. רעננו את הדף.', true); });
+  a.addEventListener('canplay', ready); a.addEventListener('progress', ready);
 }
 
 if (!RENDER) {
   $('play').addEventListener('click', () => {
     if (active.paused) {
-      active.play().then(() => setStatus(audioMode === 'vocals' ? 'מנגן: פלייבק + שירה של המקהלה' : 'מנגן: פלייבק בלבד - עכשיו אתם שרים'))
+      active.play().then(() => setStatus('מנגן: ' + audioLabel()))
         .catch(() => setStatus('הדפדפן חסם את הניגון. לחצו שוב על כפתור הניגון.', true));
     } else active.pause();
   });
@@ -649,25 +703,13 @@ if (!RENDER) {
   $('abX').addEventListener('click', abClear);
   addEventListener('resize', () => { if (AB.a !== null && AB.b !== null) abShow(); });
   abShow();
-  Object.values(A).forEach(a => {
-    a.addEventListener('play', setPlayIcon);
-    a.addEventListener('pause', setPlayIcon);
-    a.addEventListener('pause', () => { if (a === active && !a.ended) setStatus('בהשהיה. לחצו על הניגון כדי להמשיך.'); });
-    a.addEventListener('play', () => { began = true; });
-    a.addEventListener('ended', () => {
-      if (a === active && AB.a !== null && AB.b !== null) { seekTo(AB.a); AB.last = AB.a; active.play().catch(() => {}); return; } // a part that ends with the song still repeats
-      setPlayIcon(); setStatus('השיר נגמר. אפשר לנגן שוב, הפעם בלי מילים.');
-    });
-    a.addEventListener('error', () => setStatus('לא הצלחנו לטעון את השמע. רעננו את הדף.', true));
-  });
-  let began = false;
-  const ready = () => {
-    if (began) return;
-    const okV = A.vocals.readyState >= 3, okP = A.playback.readyState >= 3;
-    if (okV && okP) setStatus('מוכן. לחצו על הניגון.');
-    else setStatus(`טוען את השמע... ${okV ? 'השירה מוכנה' : 'שירה'} · ${okP ? 'הפלייבק מוכן' : 'פלייבק'}`);
-  };
-  Object.values(A).forEach(a => { a.addEventListener('canplay', ready); a.addEventListener('progress', ready); });
+  wire(A.vocals); wire(A.playback); // a part's recording is wired when it is first made (partEl)
+  if (PARTS.length) {
+    const seg = $('partSeg'); seg.style.setProperty('--n', PARTS.length + 1);
+    seg.innerHTML = ['all', ...PARTS].map(v => `<button data-part="${v}" aria-pressed="false">${v === 'all' ? 'כולם' : VNAME[v]}</button>`).join('');
+    seg.querySelectorAll('[data-part]').forEach(b => b.addEventListener('click', () => setPart(b.dataset.part)));
+  }
+  showParts();
   document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); $('play').click(); } });
   setLyrics(lyricsOn);
   document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === audioMode)));
