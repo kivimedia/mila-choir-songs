@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23181c48'/%3E%3Cpath d='M26 44V18l22-5v26' fill='none' stroke='%23ffcf4a' stroke-width='5' stroke-linejoin='round'/%3E%3Cellipse cx='20' cy='45' rx='8' ry='6' fill='%23ffcf4a'/%3E%3Cellipse cx='42' cy='40' rx='8' ry='6' fill='%23ffcf4a'/%3E%3C/svg%3E">
 <title>מחרוזת בני ברמן - סרטון זיכרון</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +81,21 @@ header .sub { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
 .stage.cueing .pics { display: none; }
 .stage.cueing .cue { display: flex; }
 
+/* Drawn mode: the stage is one living picture */
+#art { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+.artcue { display: none; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 500; color: #fff; background: rgba(12,8,40,.62); padding: 5px 12px; border-radius: 9px; white-space: nowrap; }
+body.art .stage { height: clamp(260px, 40vh, 440px); background: #15123f; }
+body.art #art { display: block; }
+body.art .pics, body.art .stage.cueing .cue { display: none; }
+body.art .artcue:not(:empty) { display: block; }
+body.art .sec, body.art .count { background: rgba(12,8,40,.55); color: #fff; }
+body.art .chip { overflow: hidden; }
+.chip canvas, .next canvas { display: none; }
+body.art .chip canvas { display: block; width: 100%; height: 100%; border-radius: 10px; }
+body.art .chip img, body.art .next img { display: none; }
+body.art .next canvas { display: block; width: 44px; height: 34px; border-radius: 8px; flex: none; }
+body.art .chip.future { opacity: .62; }
+
 /* Lyrics */
 .lyrics { min-height: 120px; display: flex; flex-direction: column; gap: 10px; }
 .now {
@@ -90,6 +106,8 @@ header .sub { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
 .now .w.done { color: var(--ink); }
 .now .w.on { color: var(--gold); }
 .now .gap { color: var(--ink-3); font-weight: 500; font-size: .8em; }
+.now.card { flex-direction: column; flex-wrap: nowrap; gap: 4px; font-size: clamp(22px, 6.2vw, 28px); line-height: 1.25; }
+.now.card .row { color: var(--ink); display: flex; flex-wrap: wrap; gap: 0 .32em; }
 .blank { display: inline-block; height: .5em; margin-top: .45em; border-radius: 6px; background: rgba(255,255,255,.22); overflow: hidden; position: relative; }
 .blank i { position: absolute; inset: 0 0 0 auto; width: 0; background: var(--gold); border-radius: 6px; }
 .blank.done i { background: #fff; }
@@ -128,6 +146,7 @@ body.nolyrics .next .txt { display: none; }
 /* Switches */
 .switches { display: grid; gap: 10px; }
 .sw { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; }
+.sw[hidden] { display: none; }
 .sw .k { font-size: 16px; font-weight: 500; color: var(--ink-2); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--ctl); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
 .seg button { border: 0; background: transparent; padding: 11px 6px; border-radius: 9px; font-size: 16px; font-weight: 500; color: #fff; cursor: pointer; }
@@ -157,6 +176,8 @@ body.render .progress { display: block; }
   <section class="stage" id="stage" aria-live="polite">
     <span class="sec" id="sec"></span>
     <span class="count" id="count"></span>
+    <canvas id="art" aria-hidden="true"></canvas>
+    <span class="artcue" id="artcue"></span>
     <div class="pics" id="pics"></div>
     <div class="cue" id="cue">
       <div class="big" id="cueBig"></div>
@@ -188,6 +209,12 @@ body.render .progress { display: block; }
       <span class="time" id="time">0:00</span>
     </div>
     <div class="switches" style="margin-top:14px">
+      <div class="sw" id="picsRow" hidden><span class="k">תמונות</span>
+        <div class="seg" role="group" aria-label="תמונות">
+          <button data-pics="art" aria-pressed="true">ציור חי</button>
+          <button data-pics="emoji" aria-pressed="false">אימוג'י</button>
+        </div>
+      </div>
       <div class="sw"><span class="k">מילים</span>
         <div class="seg" role="group" aria-label="מילים">
           <button data-lyrics="1" aria-pressed="true">עם מילים</button>
@@ -208,6 +235,8 @@ body.render .progress { display: block; }
 <audio id="aVocals" preload="auto" src="audio/vocals.mp3"></audio>
 <audio id="aPlayback" preload="auto" src="audio/playback.mp3"></audio>
 
+<script src="../art/engine.js?v=f6ec8350fd"></script>
+<script src="../art/machrozet-beni-berman.js?v=135fd5de64"></script>
 <script>
 const SONG = {"id": "6fb2114f-f856-4599-80e3-08c964e80676", "title": "מחרוזת בני ברמן", "choir": "צלילי מנשה", "duration": 287.304, "intro": ["1f6a2", "1f3aa"], "sections": [{"label": "בית 1", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 2", "type": "verse"}, {"label": "בית 3", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 4", "type": "verse"}, {"label": "בית 5", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 6", "type": "verse"}, {"label": "בית 7", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 8", "type": "verse"}, {"label": "בית 9", "type": "verse"}], "lines": [{"s": 16.88, "e": 20.05, "sec": 0, "icons": ["1f6a2", "1f4a8"], "words": [{"w": "עת", "s": 16.88, "e": 17.1}, {"w": "במלוא", "s": 17.1, "e": 18.14}, {"w": "קיטור", "s": 18.14, "e": 18.72}, {"w": "שוב", "s": 18.72, "e": 18.96}, {"w": "נחתורה", "s": 18.96, "e": 20.05}]}, {"s": 20.74, "e": 24.53, "sec": 0, "icons": ["1f622", "1f6ab"], "words": [{"w": "אל", "s": 20.74, "e": 21.22}, {"w": "יהי", "s": 21.22, "e": 21.8}, {"w": "מראך", "s": 22.26, "e": 22.9}, {"w": "פתאום", "s": 22.9, "e": 23.34}, {"w": "עצוב", "s": 23.34, "e": 24.53}]}, {"s": 25.08, "e": 28.27, "sec": 0, "icons": ["1f467", "1f4ad"], "words": [{"w": "רק", "s": 25.08, "e": 25.36}, {"w": "אותך", "s": 25.36, "e": 25.92}, {"w": "ילדה", "s": 26.34, "e": 26.86}, {"w": "תמיד", "s": 26.86, "e": 27.36}, {"w": "אזכורה", "s": 27.36, "e": 28.27}]}, {"s": 28.68, "e": 32.21, "sec": 0, "icons": ["1f519", "2764"], "words": [{"w": "רק", "s": 28.68, "e": 29.02}, {"w": "אלייך", "s": 29.02, "e": 29.98}, {"w": "ילדתי", "s": 29.98, "e": 31.28}, {"w": "אשוב", "s": 31.28, "e": 32.21}]}, {"s": 33.3, "e": 36.53, "sec": 1, "icons": ["1f3ee", "1f303"], "words": [{"w": "פנסי", "s": 33.3, "e": 34.08}, {"w": "העיר", "s": 34.6, "e": 35.14}, {"w": "דולקים", "s": 35.14, "e": 35.58}, {"w": "עדיין", "s": 35.58, "e": 36.53}]}, {"s": 36.92, "e": 39.23, "sec": 1, "icons": ["1f493", "1f441"], "words": [{"w": "לב", "s": 36.92, "e": 37.3}, {"w": "הנערה", "s": 37.3, "e": 37.84}, {"w": "עודנו", "s": 37.84, "e": 38.84}, {"w": "ער", "s": 38.84, "e": 39.23}]}, {"s": 41.1, "e": 44.83, "sec": 1, "icons": ["1f377", "1f37b"], "words": [{"w": "עוד", "s": 41.1, "e": 41.32}, {"w": "במסבאות", "s": 41.32, "e": 42.88}, {"w": "נמזג", "s": 42.88, "e": 43.78}, {"w": "היין", "s": 43.78, "e": 44.83}]}, {"s": 45.48, "e": 48.45, "sec": 1, "icons": ["2693", "1f6a2"], "words": [{"w": "המלח", "s": 45.48, "e": 46.4}, {"w": "אל", "s": 46.4, "e": 46.62}, {"w": "ספינתו", "s": 46.62, "e": 47.66}, {"w": "חוזר", "s": 47.66, "e": 48.45}]}, {"s": 49.72, "e": 52.87, "sec": 1, "icons": ["1f3ee", "1f303"], "words": [{"w": "פנסי", "s": 49.72, "e": 50.34}, {"w": "העיר", "s": 51.0, "e": 51.52}, {"w": "דולקים", "s": 51.52, "e": 52.0}, {"w": "עדיין", "s": 52.0, "e": 52.87}]}, {"s": 53.28, "e": 55.53, "sec": 1, "icons": ["1f493", "1f441"], "words": [{"w": "לב", "s": 53.28, "e": 53.86}, {"w": "הנערה", "s": 53.86, "e": 54.58}, {"w": "עודנו", "s": 54.58, "e": 55.14}, {"w": "ער", "s": 55.14, "e": 55.53}]}, {"s": 57.3, "e": 60.99, "sec": 1, "icons": ["1f377", "1f37b"], "words": [{"w": "עוד", "s": 57.3, "e": 57.52}, {"w": "במסבאות", "s": 57.52, "e": 59.06}, {"w": "נמזג", "s": 59.06, "e": 59.82}, {"w": "היין", "s": 59.82, "e": 60.99}]}, {"s": 62.78, "e": 66.27, "sec": 2, "icons": ["1f3da", "2693"], "words": [{"w": "בפונדק", "s": 62.78, "e": 63.74}, {"w": "קטן", "s": 63.74, "e": 64.44}, {"w": "בנמל", "s": 64.44, "e": 65.56}, {"w": "קטן", "s": 65.56, "e": 66.27}]}, {"s": 66.28, "e": 69.41, "sec": 2, "icons": ["1f7e5", "1f377"], "words": [{"w": "שם", "s": 66.28, "e": 66.86}, {"w": "היין", "s": 66.86, "e": 67.74}, {"w": "אדום", "s": 67.74, "e": 68.16}, {"w": "ונוצץ", "s": 68.16, "e": 69.41}]}, {"s": 70.12, "e": 73.8, "sec": 2, "icons": ["1f46d", "1fa91"], "words": [{"w": "בפונדק", "s": 70.12, "e": 71.08}, {"w": "קטן", "s": 71.08, "e": 71.88}, {"w": "הן", "s": 71.88, "e": 72.26}, {"w": "ישבו", "s": 72.26, "e": 73.14}, {"w": "שלושתן", "s": 73.14, "e": 73.8}]}, {"s": 73.8, "e": 77.53, "sec": 2, "icons": ["1f9d4", "1f9b5"], "words": [{"w": "עם", "s": 73.8, "e": 74.04}, {"w": "קברניט", "s": 74.04, "e": 74.58}, {"w": "ולו", "s": 74.58, "e": 75.14}, {"w": "רגל", "s": 76.04, "e": 76.76}, {"w": "מעץ", "s": 76.76, "e": 77.53}]}, {"s": 78.36, "e": 81.73, "sec": 2, "icons": ["1f937", "1f44c"], "words": [{"w": "ואמר", "s": 78.36, "e": 79.3}, {"w": "הקברניט:", "s": 79.3, "e": 80.1}, {"w": "אין", "s": 80.1, "e": 80.34}, {"w": "דבר", "s": 80.34, "e": 80.98}, {"w": "אין", "s": 80.98, "e": 81.08}, {"w": "דבר", "s": 81.08, "e": 81.73}]}, {"s": 81.92, "e": 85.37, "sec": 2, "icons": ["26f5", "1f30a"], "words": [{"w": "עוד", "s": 81.92, "e": 82.2}, {"w": "מחר", "s": 82.2, "e": 82.76}, {"w": "תישאני", "s": 82.76, "e": 83.98}, {"w": "ספינה", "s": 83.98, "e": 84.62}, {"w": "אל", "s": 84.62, "e": 84.84}, {"w": "הים", "s": 84.84, "e": 85.37}]}, {"s": 85.52, "e": 88.11, "sec": 2, "icons": ["1f30a", "1f305"], "words": [{"w": "אל", "s": 85.52, "e": 85.88}, {"w": "הים", "s": 85.88, "e": 86.34}, {"w": "הכחול", "s": 86.34, "e": 87.22}, {"w": "עוד", "s": 87.22, "e": 87.4}, {"w": "מחר", "s": 87.4, "e": 88.11}]}, {"s": 95.22, "e": 96.29, "sec": 3, "icons": ["1f475", "1f4d6"], "words": [{"w": "היו", "s": 95.22, "e": 95.52}, {"w": "היה", "s": 95.52, "e": 95.78}, {"w": "פעם,", "s": 95.78, "e": 96.29}]}, {"s": 97.38, "e": 98.89, "sec": 3, "icons": ["1f5e3", "1f475"], "words": [{"w": "כך", "s": 97.38, "e": 97.6}, {"w": "סבתא", "s": 97.6, "e": 98.04}, {"w": "אומרת,", "s": 98.04, "e": 98.89}]}, {"s": 99.32, "e": 102.23, "sec": 3, "icons": ["1f3aa", "1f4d6"], "words": [{"w": "היו", "s": 99.32, "e": 100.04}, {"w": "היה", "s": 100.04, "e": 100.36}, {"w": "פעם", "s": 100.36, "e": 100.92}, {"w": "קרקס.", "s": 100.92, "e": 102.23}]}, {"s": 103.68, "e": 105.43, "sec": 3, "icons": ["1faa2", "1f938"], "words": [{"w": "בין", "s": 103.68, "e": 104.04}, {"w": "חבל", "s": 104.04, "e": 104.36}, {"w": "לחבל", "s": 104.36, "e": 105.43}]}, {"s": 106.12, "e": 107.81, "sec": 3, "icons": ["1f483", "1f3aa"], "words": [{"w": "שם", "s": 106.12, "e": 106.4}, {"w": "דמות", "s": 106.4, "e": 106.66}, {"w": "מכרכרת", "s": 106.66, "e": 107.81}]}, {"s": 108.1, "e": 111.43, "sec": 3, "icons": ["1f921", "1f90f"], "words": [{"w": "זאת", "s": 108.1, "e": 108.32}, {"w": "דמות", "s": 108.32, "e": 108.84}, {"w": "הליצן", "s": 108.84, "e": 109.84}, {"w": "הננס.", "s": 109.84, "e": 111.43}]}, {"s": 112.6, "e": 115.87, "sec": 4, "icons": ["1f305", "1f319"], "words": [{"w": "שמש", "s": 112.6, "e": 113.32}, {"w": "עולה", "s": 113.32, "e": 113.94}, {"w": "יורד", "s": 114.34, "e": 115.04}, {"w": "גם", "s": 115.04, "e": 115.4}, {"w": "הליל", "s": 115.4, "e": 115.87}]}, {"s": 116.8, "e": 120.78, "sec": 4, "icons": ["1f602", "1f921"], "words": [{"w": "אך", "s": 116.8, "e": 117.26}, {"w": "הליצן", "s": 117.26, "e": 118.14}, {"w": "עוד", "s": 118.14, "e": 118.42}, {"w": "ממשיך", "s": 118.42, "e": 119.12}, {"w": "וצוהל.", "s": 119.12, "e": 120.78}]}, {"s": 120.78, "e": 124.39, "sec": 4, "icons": ["1f305", "1f319"], "words": [{"w": "שמש", "s": 120.78, "e": 121.56}, {"w": "עולה", "s": 121.56, "e": 122.16}, {"w": "יורד", "s": 122.58, "e": 123.16}, {"w": "גם", "s": 123.16, "e": 123.52}, {"w": "הליל", "s": 123.52, "e": 124.39}]}, {"s": 124.9, "e": 128.05, "sec": 4, "icons": ["1f602", "1f921"], "words": [{"w": "אך", "s": 124.9, "e": 125.34}, {"w": "הליצן", "s": 125.34, "e": 126.28}, {"w": "עוד", "s": 126.28, "e": 126.52}, {"w": "ממשיך", "s": 126.52, "e": 127.2}, {"w": "וצוהל.", "s": 127.2, "e": 128.05}]}, {"s": 128.5, "e": 132.06, "sec": 5, "icons": ["1f48b", "1f606"], "words": [{"w": "האחת", "s": 128.5, "e": 129.36}, {"w": "נשקה,", "s": 129.36, "e": 130.38}, {"w": "השנייה", "s": 130.38, "e": 131.04}, {"w": "צחקה", "s": 131.04, "e": 132.06}]}, {"s": 132.06, "e": 134.73, "sec": 5, "icons": ["2702", "1f978"], "words": [{"w": "השלישית", "s": 132.06, "e": 132.9}, {"w": "את", "s": 132.9, "e": 133.18}, {"w": "שפמו", "s": 133.18, "e": 133.64}, {"w": "תקצץ", "s": 133.64, "e": 134.73}]}, {"s": 135.76, "e": 139.26, "sec": 5, "icons": ["1fa91", "1f46d"], "words": [{"w": "בפונדק", "s": 135.76, "e": 136.64}, {"w": "קטן", "s": 136.64, "e": 137.4}, {"w": "כך", "s": 137.4, "e": 137.8}, {"w": "ישבו", "s": 137.8, "e": 138.68}, {"w": "שלושתן", "s": 138.68, "e": 139.26}]}, {"s": 139.26, "e": 143.09, "sec": 5, "icons": ["1f9d4", "1f9b5"], "words": [{"w": "עם", "s": 139.26, "e": 139.48}, {"w": "קברניט", "s": 139.48, "e": 140.1}, {"w": "ולו", "s": 140.1, "e": 140.64}, {"w": "רגל", "s": 141.64, "e": 142.34}, {"w": "מעץ", "s": 142.34, "e": 143.09}]}, {"s": 143.92, "e": 147.35, "sec": 5, "icons": ["1f937", "1f44c"], "words": [{"w": "ואמר", "s": 143.92, "e": 144.86}, {"w": "הקברניט:", "s": 144.86, "e": 145.66}, {"w": "אין", "s": 145.66, "e": 145.94}, {"w": "דבר", "s": 145.94, "e": 146.52}, {"w": "אין", "s": 146.52, "e": 146.64}, {"w": "דבר", "s": 146.64, "e": 147.35}]}, {"s": 147.56, "e": 150.93, "sec": 5, "icons": ["26f5", "1f30a"], "words": [{"w": "עוד", "s": 147.56, "e": 147.84}, {"w": "מחר", "s": 147.84, "e": 148.42}, {"w": "תישאני", "s": 148.42, "e": 149.48}, {"w": "ספינה", "s": 149.48, "e": 150.14}, {"w": "אל", "s": 150.14, "e": 150.4}, {"w": "הים", "s": 150.4, "e": 150.93}]}, {"s": 151.2, "e": 153.67, "sec": 5, "icons": ["1f30a", "1f305"], "words": [{"w": "אל", "s": 151.2, "e": 151.5}, {"w": "הים", "s": 151.5, "e": 151.94}, {"w": "הכחול", "s": 151.94, "e": 152.78}, {"w": "עוד", "s": 152.78, "e": 152.96}, {"w": "מחר", "s": 152.96, "e": 153.67}]}, {"s": 165.42, "e": 168.42, "sec": 6, "icons": ["1f9cd", "1f932"], "words": [{"w": "שם", "s": 165.42, "e": 165.74}, {"w": "בקצה", "s": 165.74, "e": 166.2}, {"w": "הקרת", "s": 166.2, "e": 166.78}, {"w": "איש", "s": 167.3, "e": 167.6}, {"w": "קבצן", "s": 167.6, "e": 168.06}, {"w": "ניצב", "s": 168.06, "e": 168.42}]}, {"s": 168.42, "e": 172.51, "sec": 6, "icons": ["1f590", "1f6b6"], "words": [{"w": "את", "s": 168.42, "e": 168.76}, {"w": "ידו", "s": 169.46, "e": 169.86}, {"w": "פושט", "s": 169.86, "e": 170.32}, {"w": "אל", "s": 170.32, "e": 171.04}, {"w": "כל", "s": 171.04, "e": 171.3}, {"w": "עובר", "s": 171.3, "e": 171.76}, {"w": "ושב", "s": 171.76, "e": 172.51}]}, {"s": 173.06, "e": 176.27, "sec": 6, "icons": ["1f306", "1f3ee"], "words": [{"w": "אט", "s": 173.06, "e": 173.3}, {"w": "יורד", "s": 173.3, "e": 173.8}, {"w": "הערב", "s": 173.8, "e": 174.32}, {"w": "פנסים", "s": 174.84, "e": 175.54}, {"w": "חיוורים", "s": 175.54, "e": 176.27}]}, {"s": 176.78, "e": 180.25, "sec": 6, "icons": ["1fa99", "1f3ad"], "words": [{"w": "איש", "s": 176.78, "e": 177.06}, {"w": "השליך", "s": 177.06, "e": 177.56}, {"w": "מטבע", "s": 177.56, "e": 178.28}, {"w": "זה", "s": 178.94, "e": 179.08}, {"w": "לכבוד", "s": 179.08, "e": 179.56}, {"w": "פורים", "s": 179.56, "e": 180.25}]}, {"s": 180.58, "e": 183.93, "sec": 7, "icons": ["1f465", "1f5e3"], "words": [{"w": "כי", "s": 180.58, "e": 181.02}, {"w": "האנשים", "s": 181.8, "e": 182.74}, {"w": "תמיד", "s": 182.74, "e": 183.24}, {"w": "אומרים", "s": 183.24, "e": 183.93}]}, {"s": 184.74, "e": 186.75, "sec": 7, "icons": ["1f3ad", "1f6ab"], "words": [{"w": "לא", "s": 184.74, "e": 185.0}, {"w": "כל", "s": 185.0, "e": 185.22}, {"w": "יום", "s": 185.22, "e": 185.9}, {"w": "פורים", "s": 185.9, "e": 186.75}]}, {"s": 191.64, "e": 194.79, "sec": 8, "icons": ["1f974", "1f37e"], "words": [{"w": "הן", "s": 191.64, "e": 191.9}, {"w": "רעי", "s": 191.9, "e": 192.32}, {"w": "תבינו", "s": 192.32, "e": 193.02}, {"w": "הוא", "s": 193.44, "e": 193.62}, {"w": "היה", "s": 193.62, "e": 194.02}, {"w": "שיכור", "s": 194.02, "e": 194.79}]}, {"s": 195.4, "e": 198.73, "sec": 8, "icons": ["1f6cb", "1f976"], "words": [{"w": "על", "s": 195.4, "e": 195.62}, {"w": "ספסל", "s": 195.62, "e": 196.16}, {"w": "בבוקר", "s": 196.16, "e": 197.28}, {"w": "שוב", "s": 197.28, "e": 197.54}, {"w": "הקיץ", "s": 197.54, "e": 198.04}, {"w": "מקור", "s": 198.04, "e": 198.73}]}, {"s": 199.14, "e": 202.35, "sec": 8, "icons": ["1f91e", "1fa99"], "words": [{"w": "שוב", "s": 199.14, "e": 199.46}, {"w": "ביד", "s": 199.46, "e": 199.96}, {"w": "רועדת", "s": 199.96, "e": 201.06}, {"w": "את", "s": 201.06, "e": 201.28}, {"w": "כספו", "s": 201.28, "e": 201.72}, {"w": "מנה", "s": 201.72, "e": 202.35}]}, {"s": 203.02, "e": 206.29, "sec": 8, "icons": ["23f3", "1f3ad"], "words": [{"w": "עד", "s": 203.02, "e": 203.26}, {"w": "פורים", "s": 203.26, "e": 203.62}, {"w": "הו", "s": 203.62, "e": 203.98}, {"w": "אחא", "s": 203.98, "e": 204.42}, {"w": "יש", "s": 204.86, "e": 205.18}, {"w": "לו", "s": 205.18, "e": 205.3}, {"w": "עוד", "s": 205.3, "e": 205.64}, {"w": "שנה", "s": 205.64, "e": 206.29}]}, {"s": 206.74, "e": 210.13, "sec": 9, "icons": ["1f465", "1f5e3"], "words": [{"w": "כי", "s": 206.74, "e": 207.16}, {"w": "האנשים", "s": 207.98, "e": 208.92}, {"w": "תמיד", "s": 208.92, "e": 209.44}, {"w": "אומרים", "s": 209.44, "e": 210.13}]}, {"s": 210.9, "e": 212.85, "sec": 9, "icons": ["1f3ad", "1f6ab"], "words": [{"w": "לא", "s": 210.9, "e": 211.16}, {"w": "כל", "s": 211.16, "e": 211.38}, {"w": "יום", "s": 211.38, "e": 212.1}, {"w": "פורים", "s": 212.1, "e": 212.85}]}, {"s": 214.54, "e": 216.51, "sec": 9, "icons": ["1f3ad", "1f6ab"], "words": [{"w": "לא", "s": 214.54, "e": 214.82}, {"w": "כל", "s": 214.82, "e": 215.06}, {"w": "יום", "s": 215.06, "e": 215.8}, {"w": "פורים", "s": 215.8, "e": 216.51}]}, {"s": 218.22, "e": 219.94, "sec": 10, "icons": ["1f3ad", "1f6ab"], "words": [{"w": "לא", "s": 218.22, "e": 218.48}, {"w": "כל", "s": 218.48, "e": 218.72}, {"w": "יום", "s": 218.72, "e": 219.48}, {"w": "פורים", "s": 219.48, "e": 219.94}]}, {"s": 219.94, "e": 224.46, "sec": 11, "icons": ["1f9d9", "1f6aa"], "words": [{"w": "בפונדק", "s": 219.94, "e": 221.88}, {"w": "דומם", "s": 221.88, "e": 222.62}, {"w": "אז", "s": 222.62, "e": 223.06}, {"w": "נכנס", "s": 223.06, "e": 223.7}, {"w": "קוסם", "s": 223.7, "e": 224.46}]}, {"s": 224.46, "e": 227.35, "sec": 11, "icons": ["1fa84", "1f985"], "words": [{"w": "והפך", "s": 224.46, "e": 225.62}, {"w": "השנייה", "s": 225.62, "e": 226.34}, {"w": "לו", "s": 226.34, "e": 226.5}, {"w": "לנץ", "s": 226.5, "e": 227.35}]}, {"s": 228.26, "e": 231.78, "sec": 11, "icons": ["1f64d", "1fa91"], "words": [{"w": "ונותרה", "s": 228.26, "e": 229.18}, {"w": "בצד", "s": 229.18, "e": 230.18}, {"w": "השלישית", "s": 230.18, "e": 231.02}, {"w": "לבד", "s": 231.02, "e": 231.78}]}, {"s": 231.78, "e": 235.61, "sec": 11, "icons": ["1f9d4", "1f9b5"], "words": [{"w": "עם", "s": 231.78, "e": 232.04}, {"w": "קברניט", "s": 232.04, "e": 232.6}, {"w": "ולו", "s": 232.6, "e": 233.18}, {"w": "רגל", "s": 234.16, "e": 234.84}, {"w": "מעץ", "s": 234.84, "e": 235.61}]}, {"s": 236.56, "e": 239.89, "sec": 11, "icons": ["1f620", "1f4a5"], "words": [{"w": "הכעס", "s": 236.56, "e": 237.18}, {"w": "קברניט", "s": 237.18, "e": 238.06}, {"w": "אז", "s": 238.06, "e": 238.6}, {"w": "על", "s": 238.6, "e": 238.84}, {"w": "השלישית", "s": 238.84, "e": 239.89}]}, {"s": 243.58, "e": 247.05, "sec": 11, "icons": ["1f614", "1f3da"], "words": [{"w": "בפונדק", "s": 243.58, "e": 244.42}, {"w": "קטן", "s": 244.42, "e": 245.2}, {"w": "אז", "s": 245.2, "e": 245.72}, {"w": "בראש", "s": 245.72, "e": 246.32}, {"w": "מורכן", "s": 246.32, "e": 247.05}]}, {"s": 247.08, "e": 250.87, "sec": 11, "icons": ["1f9b5", "1fa91"], "words": [{"w": "הוא", "s": 247.08, "e": 247.38}, {"w": "ישב", "s": 247.38, "e": 247.96}, {"w": "רק", "s": 247.96, "e": 248.2}, {"w": "עם", "s": 248.2, "e": 248.6}, {"w": "רגל", "s": 249.4, "e": 250.1}, {"w": "העץ", "s": 250.1, "e": 250.87}]}, {"s": 251.62, "e": 254.97, "sec": 11, "icons": ["1f937", "1f44c"], "words": [{"w": "ואמר", "s": 251.62, "e": 252.2}, {"w": "הקברניט:", "s": 252.2, "e": 253.38}, {"w": "אין", "s": 253.38, "e": 253.66}, {"w": "דבר", "s": 253.66, "e": 254.28}, {"w": "אין", "s": 254.28, "e": 254.38}, {"w": "דבר", "s": 254.38, "e": 254.97}]}, {"s": 255.3, "e": 258.61, "sec": 11, "icons": ["26f5", "1f30a"], "words": [{"w": "עוד", "s": 255.3, "e": 255.54}, {"w": "מחר", "s": 255.54, "e": 256.14}, {"w": "תישאני", "s": 256.14, "e": 257.24}, {"w": "ספינה", "s": 257.24, "e": 257.82}, {"w": "אל", "s": 257.82, "e": 258.08}, {"w": "הים", "s": 258.08, "e": 258.61}]}, {"s": 258.8, "e": 261.01, "sec": 11, "icons": ["1f30a", "1f305"], "words": [{"w": "אל", "s": 258.8, "e": 259.16}, {"w": "הים", "s": 259.16, "e": 259.6}, {"w": "הכחול", "s": 259.6, "e": 260.4}, {"w": "עוד", "s": 260.4, "e": 260.56}, {"w": "מחר", "s": 260.56, "e": 261.01}]}, {"s": 262.5, "e": 264.79, "sec": 11, "icons": ["1f30a", "1f305"], "words": [{"w": "אל", "s": 262.5, "e": 262.74}, {"w": "הים", "s": 262.74, "e": 263.16}, {"w": "הכחול", "s": 263.16, "e": 264.0}, {"w": "עוד", "s": 264.0, "e": 264.18}, {"w": "מחר", "s": 264.18, "e": 264.79}]}, {"s": 266.84, "e": 270.61, "sec": 12, "icons": ["1f47a", "1f465"], "words": [{"w": "לא", "s": 266.84, "e": 267.56}, {"w": "היו", "s": 267.56, "e": 267.96}, {"w": "פנים", "s": 267.96, "e": 268.54}, {"w": "שם", "s": 268.54, "e": 268.96}, {"w": "אלא", "s": 268.96, "e": 269.88}, {"w": "מסכות", "s": 269.88, "e": 270.61}]}], "imgBase": "img/"};
 const LEAD = 0.45;          // the picture arrives this many seconds before the line is sung
@@ -231,11 +260,58 @@ const A = { vocals: $('aVocals'), playback: $('aPlayback') };
 let active = A[audioMode];
 let clock = { t: 0, at: performance.now(), last: -1 };
 let renderT = 0;
+let shown = { kind: '', idx: -2, lyrics: null };
+let seeking = false;
 
 $('title').textContent = SONG.title;
 $('sub').textContent = SONG.choir;
 document.title = `${SONG.title} - סרטון זיכרון`;
 if (RENDER) document.body.classList.add('render');
+
+/* ---------- drawn mode (the drawings live in ../art/, one file per song) ---------- */
+const SLUG = 'machrozet-beni-berman';
+let artOk = false, artOn = false;
+try { artOk = !!(window.ART && ART.load(SLUG, SONG)); } catch (e) { console.warn('drawn mode is off for this song:', e.message); }
+const artCv = $('art'), artG = artOk ? artCv.getContext('2d', { alpha: false }) : null;
+let artDpr = Math.min(2, window.devicePixelRatio || 1), artMs = 0, artN = 0, idle = 0, idleAt = 0, artLast = '';
+function artSize() {
+  const w = Math.max(2, Math.round(artCv.clientWidth * artDpr)), h = Math.max(2, Math.round(artCv.clientHeight * artDpr));
+  if (artCv.width !== w || artCv.height !== h) { artCv.width = w; artCv.height = h; }
+}
+function paintArt(t) {
+  // paused: the picture keeps breathing (waves, stars, light), the song does not move
+  const p = performance.now(), dt = Math.min(.1, (p - idleAt) / 1000);
+  if (!RENDER && active.paused && !seeking) { if (p - idleAt < 32) return; idle += dt; }
+  idleAt = p;
+  artSize();
+  const t0 = performance.now();
+  try { ART.frame(artG, artCv.width, artCv.height, t, { idle }); }
+  catch (e) { console.error('drawing failed, back to emoji:', e); artOk = false; setPics('emoji', false); $('picsRow').hidden = true; return; }
+  // a slow phone gets a slightly softer picture instead of a jerky one
+  artMs += performance.now() - t0; if (++artN === 40) { const avg = artMs / artN; if (avg > 20 && artDpr > .8) artDpr = Math.max(.75, artDpr * .8); artMs = artN = 0; }
+}
+const thumbs = new Map();
+function thumbFor(ln, w, h) {
+  const k = ART.song.def.lines[ART.key(ln)], id = k + w;
+  if (!thumbs.has(id)) { const c = document.createElement('canvas'); c.width = w; c.height = h; ART.thumb(c.getContext('2d'), w, h, k); thumbs.set(id, c); }
+  return thumbs.get(id);
+}
+function copyThumb(cv, ln, w, h) { cv.width = w; cv.height = h; try { cv.getContext('2d').drawImage(thumbFor(ln, w, h), 0, 0); } catch (e) { console.warn(e.message); } }
+let thumbsStarted = false;
+function drawThumbs() {
+  if (thumbsStarted || !artOk) return; thumbsStarted = true;
+  let i = 0; const next = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 30);
+  const step = () => { if (i >= SONG.lines.length) return; copyThumb(chips[i].querySelector('canvas'), SONG.lines[i], 112, 112); i++; next(step); };
+  next(step);
+}
+function setPics(mode, save = true) {
+  artOn = artOk && mode === 'art';
+  document.body.classList.toggle('art', artOn);
+  document.querySelectorAll('[data-pics]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pics === 'art') === artOn)));
+  if (save) try { localStorage.setItem('mv-pics', mode); } catch (e) {}
+  if (artOn) drawThumbs();
+  shown.key = ''; shown.cur = '';
+}
 
 /* ---------- story strip ---------- */
 const chips = [];
@@ -248,7 +324,7 @@ const chips = [];
     const b = document.createElement('button');
     b.className = 'chip future';
     b.setAttribute('aria-label', `שורה ${i + 1}`);
-    b.innerHTML = `<img alt="" src="${img(ln.icons[0])}">`;
+    b.innerHTML = `<img alt="" src="${img(ln.icons[0])}"><canvas></canvas>`;
     b.addEventListener('click', () => seekTo(Math.max(0, ln.s - 1.2)));
     strip.appendChild(b);
     chips.push(b);
@@ -273,9 +349,9 @@ function passageAt(st) {
   return (SONG.passages || []).find(p => p.s < b && p.e > a) || null;
 }
 
-let shown = { kind: '', idx: -2, lyrics: null };
 function paint(t) {
   const st = stateAt(t);
+  if (artOn) paintArt(t);
   const stage = $('stage');
   const key = st.kind + ':' + (st.idx ?? -1) + ':' + lyricsOn;
   const changed = key !== shown.key;
@@ -304,6 +380,7 @@ function paint(t) {
     });
     paintWords(ln, t);
     $('count').textContent = `שורה ${st.idx + 1} מתוך ${L.length}`;
+    $('artcue').textContent = '';
   } else {
     if (changed) {
       stage.classList.add('cueing');
@@ -315,6 +392,7 @@ function paint(t) {
         .map(cp => `<img alt="" src="${img(cp)}">`).join('');
       $('sec').textContent = st.kind === 'intro' ? 'פתיחה' : st.kind === 'outro' ? '' : (P ? P.label : 'מעבר');
       document.documentElement.style.setProperty('--glow', '120,90,220');
+      $('now').className = 'now';
       $('now').innerHTML = st.kind === 'outro' ? '' : '<span class="gap">♪ ♪ ♪</span>';
       buildNext(nx);
       $('count').textContent = '';
@@ -329,6 +407,7 @@ function paint(t) {
       msg = lyricsOn ? 'עכשיו נסו לשיר אותו שוב בלי מילים' : 'כל הכבוד!';
     }
     $('cueMsg').textContent = msg;
+    if (artOn) $('artcue').textContent = st.kind === 'gap' || (st.kind === 'intro' && !msg.startsWith(`${SONG.lines.length} `)) ? msg : '';
   }
 
   // the strip follows the song
@@ -361,8 +440,20 @@ function centerChip(el) {
   strip.scrollLeft += delta;
 }
 
+const blankFor = w => `<span class="blank" style="width:${(0.42 * Math.max(2, [...w].length) + 0.4).toFixed(2)}em"><i></i></span>`;
 function buildNow(ln) {
   const now = $('now');
+  now.className = ln.card ? 'now card' : 'now';
+  if (ln.card) {  // a fast run: every row of it at once, still, no word lights up
+    now.innerHTML = '';
+    ln.card.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      if (lyricsOn) row.textContent = r; else row.innerHTML = r.split(' ').map(blankFor).join('');
+      now.appendChild(row);
+    });
+    return;
+  }
   if (lyricsOn) {
     now.innerHTML = ln.words.map(w => `<span class="w">${w.w}</span>`).join(' ');
   } else {
@@ -370,6 +461,7 @@ function buildNow(ln) {
   }
 }
 function paintWords(ln, t) {
+  if (ln.card) return;
   const els = $('now').children;
   ln.words.forEach((w, i) => {
     const el = els[i]; if (!el) return;
@@ -386,8 +478,9 @@ function paintWords(ln, t) {
 function buildNext(nx) {
   const el = $('next');
   if (!nx) { el.innerHTML = ''; return; }
-  el.innerHTML = `<span class="lbl">הבא</span>${nx.icons.map(cp => `<img alt="" src="${img(cp)}">`).join('')}<span class="txt"></span>`;
-  el.querySelector('.txt').textContent = nx.words.map(w => w.w).join(' ');
+  el.innerHTML = `<span class="lbl">הבא</span>${nx.icons.map(cp => `<img alt="" src="${img(cp)}">`).join('')}${artOn ? '<canvas></canvas>' : ''}<span class="txt"></span>`;
+  if (artOn) copyThumb(el.querySelector('canvas'), nx, 112, 86);
+  el.querySelector('.txt').textContent = nx.card ? nx.card.join(' / ') : nx.words.map(w => w.w).join(' ');
 }
 
 /* ---------- clock ---------- */
@@ -401,7 +494,6 @@ function nowT() {
 function loop() { paint(nowT()); requestAnimationFrame(loop); }
 
 /* ---------- controls ---------- */
-let seeking = false;
 function seekTo(t) {
   t = Math.max(0, Math.min(SONG.duration - 0.2, t));
   active.currentTime = t;
@@ -463,6 +555,7 @@ if (!RENDER) {
   seek.addEventListener('input', () => { seeking = true; paint(seek.value / 1000 * SONG.duration); });
   seek.addEventListener('change', () => { seekTo(seek.value / 1000 * SONG.duration); seeking = false; });
   document.querySelectorAll('[data-lyrics]').forEach(b => b.addEventListener('click', () => setLyrics(b.dataset.lyrics === '1')));
+  document.querySelectorAll('[data-pics]').forEach(b => b.addEventListener('click', () => setPics(b.dataset.pics)));
   document.querySelectorAll('[data-audio]').forEach(b => b.addEventListener('click', () => setAudio(b.dataset.audio)));
   Object.values(A).forEach(a => {
     a.addEventListener('play', setPlayIcon);
@@ -484,6 +577,9 @@ if (!RENDER) {
   setLyrics(lyricsOn);
   document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === audioMode)));
   ready();
+  let wantPics = qs.get('pics'); try { wantPics = wantPics || localStorage.getItem('mv-pics'); } catch (e) {}
+  $('picsRow').hidden = !artOk;
+  setPics(wantPics === 'emoji' ? 'emoji' : 'art', false);
   requestAnimationFrame(loop);
 } else {
   setLyrics(lyricsOn);
