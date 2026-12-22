@@ -165,7 +165,7 @@ const seenX = g => { const m = g.getTransform(), z = Math.hypot(m.a, m.b); retur
 /* the whole city, small, as in the distance */
 const cityFar = (g, th, f = .627, x = -1480, w = 3320, yb = 1015) => { const [a, b] = seenX(g); [[-3222, x + 4, a < x], [x + w - 4, 4222, b > x + w]].forEach(([x0, x1, on]) => { if (on) still(g, 'far-' + th, [x0, 40, x1 - x0, yb - 40], q => paintCity(q, th, x0, x1, yb), f); }); still(g, 'city-' + th, [x, 40, w, yb - 40], q => paintCity(q, th, x, x + w, yb), f); };
 /* the dusk city behind the violin's bridge, also over the gold one in the outro: the middle, then what lies beside it. Only pieces that show between see[0] and see[1] are painted */
-const DUSKS = [[-360, 1720], [-800, 444], [1356, 444], [-3222, 2426], [1796, 2426]];
+const DUSKS = [[-360, 1720], [-801, 445], [1356, 445], [-3222, 2426], [1796, 2426]];
 const duskCity = (g, see = [-1e5, 1e5], n = 5) => { const [a, b] = seenX(g), x0 = Math.max(a, see[0]), x1 = Math.min(b, see[1]); DUSKS.slice(0, n).forEach(([x, w]) => { if (x + 4 < x1 && x + w - 4 > x0) still(g, 'city-dusk', [x, 40, w, 975], q => paintCity(q, 'dusk', x, x + w), .627); }); };
 /* the city from near, without its feet: in front of them there is always a wall or a hill. In five pieces, and only the pieces that are seen between a and b are painted */
 const PIECES = [[-3222, -776], [1776, 4222], [-780, -376], [1376, 1780], [-380, 1380]];
