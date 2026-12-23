@@ -169,6 +169,11 @@ body.nopics.nolyrics .next { display: none; }
 #partSeg { grid-template-columns: repeat(var(--n, 5), 1fr); }
 #partSeg button { font-size: 15px; padding: 11px 2px; white-space: nowrap; }
 #partSeg[hidden], #partNone[hidden] { display: none; }
+body:not(.render) .stage { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tapflash { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.5);
+  display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .6s ease-out; z-index: 4; }
+.tapflash.on { opacity: 1; transition: none; }
+.tapflash svg { width: 36px; height: 36px; fill: #fff; }
 /* one button per part of the song (verse, chorus): a tap repeats that part (Ziv 23-Dec) */
 .secs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--ctl); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 .secs button { flex: 1 0 auto; min-width: 66px; min-height: 42px; border: 0; background: transparent; padding: 9px 8px; border-radius: 9px; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; white-space: nowrap; }
@@ -209,6 +214,7 @@ body.render .progress { display: block; }
     <canvas id="art" aria-hidden="true"></canvas>
     <span class="artcue" id="artcue"></span>
     <div class="pics" id="pics"></div>
+    <div class="tapflash" id="tapflash" aria-hidden="true"></div>
     <div class="cue" id="cue">
       <div class="big" id="cueBig"></div>
       <div class="mini" id="cueMini"></div>
@@ -718,6 +724,12 @@ function wire(a) {
 }
 
 if (!RENDER) {
+  // a tap on the picture plays or pauses, like a video (Ziv 23-Dec); a sign in the middle shows what the tap did
+  $('stage').addEventListener('click', () => {
+    const f = $('tapflash'), wasPaused = active.paused; $('play').click();
+    f.innerHTML = wasPaused ? '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+  });
   $('play').addEventListener('click', () => {
     if (active.paused) {
       active.play().then(() => setStatus('מנגן: ' + audioLabel()))
