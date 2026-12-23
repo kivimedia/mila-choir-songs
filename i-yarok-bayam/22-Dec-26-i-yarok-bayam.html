@@ -157,6 +157,8 @@ body.nolyrics .next .txt { display: none; }
 .seg button:disabled { color: rgba(255,255,255,.65); cursor: default; }
 #partSeg { grid-template-columns: repeat(var(--n, 5), 1fr); }
 #partSeg button { font-size: 15px; padding: 11px 2px; white-space: nowrap; }
+#partSeg[hidden], #partNone[hidden] { display: none; }
+#partNone { margin: 0; } /* a song with no part recordings says so, so the row never looks missing (Michal, 23-Dec) */
 .abhint { grid-column: 2; margin: 2px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
 .abhint.on { color: var(--gold); }
 .seekbox { position: relative; min-width: 0; }
@@ -240,6 +242,7 @@ body.render .progress { display: block; }
       </div>
       <div class="sw" id="partRow" hidden><span class="k">קול</span>
         <div class="seg" id="partSeg" role="group" aria-label="איזה קול לשמוע"></div>
+        <p class="abhint" id="partNone" hidden>בשיר הזה אין עדיין הקלטה נפרדת לכל קול.</p>
       </div>
       <div class="sw" id="abRow"><span class="k">חזרה</span>
         <div class="seg seg3" role="group" aria-label="חזרה על קטע">
@@ -280,7 +283,7 @@ try {
 
 // Voice parts: the choir's own soprano/alto/tenor/bass recordings, only those that line up with this page's clock.
 // A part's audio is fetched the first time it is picked; the pick is remembered for every song.
-const PARTS = [];
+const PARTS = ["soprano", "alto", "tenor", "bass"];
 const VNAME = { soprano: 'סופרן', alto: 'אלט', tenor: 'טנור', bass: 'בס' };
 let part = 'all';
 try { const p = qs.get('part') || localStorage.getItem('mv-part'); if (PARTS.includes(p)) part = p; } catch (e) {}
@@ -648,7 +651,7 @@ function setPart(v) {
   setAudio('vocals'); // a part is heard with the singing, so picking one also turns the singing on
 }
 function showParts() {
-  const row = $('partRow'); row.hidden = !PARTS.length;
+  $('partRow').hidden = false; $('partSeg').hidden = !PARTS.length; $('partNone').hidden = !!PARTS.length;
   document.querySelectorAll('[data-part]').forEach(b => b.setAttribute('aria-pressed', String(audioMode === 'vocals' && b.dataset.part === part)));
 }
 let began = false;
