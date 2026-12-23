@@ -171,7 +171,7 @@ body.nopics.nolyrics .next { display: none; }
 #partSeg[hidden], #partNone[hidden] { display: none; }
 body:not(.render) .stage { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tapflash { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.5);
-  display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .6s ease-out; z-index: 4; }
+  display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .5s ease-out .3s; z-index: 4; } /* held a moment, then fades */
 .tapflash.on { opacity: 1; transition: none; }
 .tapflash svg { width: 36px; height: 36px; fill: #fff; }
 /* one button per part of the song (verse, chorus): a tap repeats that part (Ziv 23-Dec) */
