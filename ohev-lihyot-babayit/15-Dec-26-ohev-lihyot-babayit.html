@@ -43,6 +43,12 @@ img { background: transparent; }
 header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 header h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0; }
 header .sub { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
+/* back to the list of songs (Ziv 23-Dec); never in a video */
+.back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; margin: -6px 0 -10px; padding: 0 2px;
+  color: var(--gold); font-size: 16px; font-weight: 500; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.back:focus-visible { outline: 3px solid #8bc6ff; outline-offset: 2px; border-radius: 6px; }
+body.render .back { display: none; }
 
 /* Stage: the pictures for the line being sung */
 .stage {
@@ -181,6 +187,7 @@ body.render .progress { display: block; }
 </head>
 <body>
 <div class="app">
+  <a class="back" id="back" href="../">→ לכל השירים</a>
   <header>
     <h1 id="title"></h1>
     <span class="sub" id="sub"></span>

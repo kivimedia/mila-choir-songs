@@ -40,11 +40,27 @@ h2.grp { color: #ffcf4a; font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
 @media (max-width: 520px) { .song:has(> .pic) { grid-template-columns: minmax(0, 1fr) 6.2rem; } .song > .pic { width: 6.2rem; grid-row: 1 / span 2; align-self: start; } .song > .acts { grid-column: 1 / -1; } .btn { padding: 0.3rem 0.65rem; } }
 @media (prefers-reduced-motion: reduce) { .song > .pic img { transition: none; } }
 /*/art*/
+/*nav*/
+[hidden] { display: none !important; }
+.find { position: sticky; top: 0; z-index: 5; background: #0b1130; padding: 0.45rem 0 0.55rem; margin: 0 0 0.3rem; }
+.find input { width: 100%; min-height: 2.6rem; padding: 0.4rem 0.8rem; border-radius: 0.6rem; border: 1px solid #5b68b8; background: #141b44; color: #ffffff; font: inherit; font-size: 1rem; }
+.find input::placeholder { color: rgba(255,255,255,0.62); }
+.find input:focus-visible { outline: 3px solid #8bc6ff; outline-offset: 1px; }
+.find .none { margin: 0.5rem 0 0; color: rgba(255,255,255,0.86); font-size: 0.9rem; }
+.pin { min-height: 2.2rem; padding: 0.3rem 0.7rem; border-radius: 0.55rem; background: transparent; color: #ffffff; border: 1px solid #5b68b8; font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+.pin[aria-pressed="true"] { border-color: #ffcf4a; color: #ffcf4a; }
+.pin:focus-visible { outline: 3px solid #8bc6ff; outline-offset: 2px; }
+.pinned-note { margin: -0.4rem 0 0.6rem; font-size: 0.8rem; color: rgba(255,255,255,0.78); }
+#pins { margin: 0 0 1.2rem; }
+#pins h2 { margin-top: 0.6rem; }
+/*/nav*/
 </style>
 </head>
 <body>
 <main>
 <h1>צלילי מנשה: סרטוני זיכרון לשירים</h1>
+<!--find--><div class="find" role="search"><input id="q" type="search" placeholder="חיפוש שיר לפי שם" aria-label="חיפוש שיר לפי שם" autocomplete="off" enterkeyhint="search"><p class="none" id="none" hidden>לא נמצא שיר בשם הזה.</p></div><!--/find-->
+<!--pins--><section id="pins" hidden><h2 class="pgrp grp">📌 השירים שהצמדתי</h2><p class="pinned-note">נשמר רק במכשיר הזה.</p><ul id="pinul"></ul></section><!--/pins-->
 <p><span class="count">48 שירים</span>, לכל שורה בשיר תמונה שמספרת אותה, כדי שהמילים ייזכרו.</p>
 <div class="how">
 <p class="styles"><b style="color:#ffcf4a">חדש: ציור חי.</b> כל שורה היא ציור מונפש, והציור עצמו הופך לשורה הבאה. בשירים המצוירים אפשר לעבור בין "ציור חי" ל"אימוג'י".</p>
@@ -358,6 +374,39 @@ h2.grp { color: #ffcf4a; font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
 </li>
 </ul>
 <footer>המילים והתזמון מהשירים שעברו את בדיקת המילים והתזמון של 14 עד 17 בדצמבר.</footer>
+<script id="listjs">
+(() => {
+  const KEY = 'mila-pins', q = document.getElementById('q'), none = document.getElementById('none'), sec = document.getElementById('pins'), pul = document.getElementById('pinul');
+  const FIN = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+  const norm = t => t.replace(/[\u0591-\u05C7]/g, '').replace(/[ךםןףץ]/g, c => FIN[c]).replace(/[^\u05D0-\u05EAa-zA-Z0-9]+/g, ' ').trim().toLowerCase();
+  const cards = [...document.querySelectorAll('main li.song')];
+  cards.forEach((li, i) => {
+    li.dataset.i = i; li.home = li.parentElement; const nm = li.querySelector('.name'); li.dataset.q = norm(nm ? nm.textContent : '');
+    const a = li.querySelector('a.name[href]'); if (!a) return; li.dataset.slug = a.getAttribute('href').split('/')[0];
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; (li.querySelector('.acts') || li).appendChild(b);
+    b.addEventListener('click', () => toggle(li.dataset.slug));
+  });
+  let pins = []; try { pins = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+  pins = pins.filter((s, i) => pins.indexOf(s) === i && cards.some(li => li.dataset.slug === s));
+  function place() {
+    cards.forEach(li => {
+      if (!li.dataset.slug) return; const on = pins.includes(li.dataset.slug), b = li.querySelector('.pin');
+      b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '📌 ביטול הצמדה' : '📌 הצמדה למעלה';
+      if (!on && li.parentElement === pul) li.home.insertBefore(li, [...li.home.children].find(x => +x.dataset.i > +li.dataset.i) || null);
+    });
+    pins.forEach(s => pul.appendChild(cards.find(li => li.dataset.slug === s)));
+    filter();
+  }
+  function toggle(s) { pins = pins.includes(s) ? pins.filter(x => x !== s) : [s, ...pins]; try { localStorage.setItem(KEY, JSON.stringify(pins)); } catch (e) {} place(); }
+  function filter() {
+    const t = norm(q.value); let n = 0;
+    cards.forEach(li => { const hit = !t || li.dataset.q.includes(t); li.hidden = !hit; n += hit; });
+    document.querySelectorAll('main > h2.grp').forEach(h => { const ul = h.nextElementSibling, any = [...ul.children].some(li => !li.hidden); h.hidden = ul.hidden = !any; });
+    sec.hidden = ![...pul.children].some(li => !li.hidden); none.hidden = n > 0;
+  }
+  q.addEventListener('input', filter); place();
+})();
+</script>
 </main>
 </body>
 </html>
