@@ -169,6 +169,11 @@ body.nopics.nolyrics .next { display: none; }
 #partSeg { grid-template-columns: repeat(var(--n, 5), 1fr); }
 #partSeg button { font-size: 15px; padding: 11px 2px; white-space: nowrap; }
 #partSeg[hidden], #partNone[hidden] { display: none; }
+/* one button per part of the song (verse, chorus): a tap repeats that part (Ziv 23-Dec) */
+.secs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--ctl); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.secs button { flex: 1 0 auto; min-width: 66px; min-height: 42px; border: 0; background: transparent; padding: 9px 8px; border-radius: 9px; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; white-space: nowrap; }
+.secs button[aria-pressed="true"] { background: var(--ctl-on); color: #1b1447; font-weight: 700; }
+.secs button:focus-visible { outline: 3px solid #8bc6ff; outline-offset: 1px; }
 #partNone { margin: 0; } /* a song with no part recordings says so, so the row never looks missing (Michal, 23-Dec) */
 .abhint { grid-column: 2; margin: 2px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
 .abhint.on { color: var(--gold); }
@@ -257,6 +262,9 @@ body.render .progress { display: block; }
         <div class="seg" id="partSeg" role="group" aria-label="איזה קול לשמוע"></div>
         <p class="abhint" id="partNone" hidden>בשיר הזה אין עדיין הקלטה נפרדת לכל קול.</p>
       </div>
+      <div class="sw" id="secRow" hidden><span class="k">חלק</span>
+        <div class="secs" id="secBtns" role="group" aria-label="חזרה על בית או פזמון"></div>
+      </div>
       <div class="sw" id="abRow"><span class="k">חזרה</span>
         <div class="seg seg3" role="group" aria-label="חזרה על קטע">
           <button id="abA" aria-pressed="false">A · מכאן</button>
@@ -276,7 +284,7 @@ body.render .progress { display: block; }
 <script src="../art/engine.js?v=9b139abf6d"></script>
 <script src="../art/erev-mul-hagilad.js?v=e23793891d"></script>
 <script>
-const SONG = {"id": "1f3eb199-a143-4890-8b88-b0f466739661", "title": "ערב מול הגלעד", "choir": "צלילי מנשה", "duration": 182.361, "intro": ["26f0", "1f411"], "sections": [{"label": "בית 1", "type": "verse"}, {"label": "בית 2", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 3", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 4", "type": "verse"}], "lines": [{"s": 12.04, "e": 15.58, "sec": 0, "icons": ["1f333", "1f34e"], "words": [{"w": "האילנות", "s": 12.04, "e": 13.44}, {"w": "כל", "s": 13.44, "e": 13.84}, {"w": "כך", "s": 13.84, "e": 14.74}, {"w": "כבדים", "s": 14.74, "e": 15.58}]}, {"s": 17.02, "e": 20.52, "sec": 0, "icons": ["1f350", "1f33f"], "words": [{"w": "כופף", "s": 17.02, "e": 17.72}, {"w": "הפרי", "s": 17.72, "e": 18.34}, {"w": "את", "s": 18.34, "e": 18.92}, {"w": "הבדים", "s": 18.92, "e": 20.52}]}, {"s": 21.64, "e": 26.08, "sec": 0, "icons": ["1f306", "1f60c"], "words": [{"w": "זו", "s": 21.64, "e": 22.34}, {"w": "השעה", "s": 22.34, "e": 23.56}, {"w": "המרגיעה", "s": 23.56, "e": 26.08}]}, {"s": 26.56, "e": 31.34, "sec": 0, "icons": ["1f9d2", "1f634"], "words": [{"w": "בה", "s": 26.56, "e": 27.26}, {"w": "נרדמים", "s": 27.26, "e": 28.38}, {"w": "הילדים", "s": 28.38, "e": 31.34}]}, {"s": 34.48, "e": 38.82, "sec": 1, "icons": ["26f0", "1f3de"], "words": [{"w": "אל", "s": 34.48, "e": 35.18}, {"w": "הבקעה", "s": 35.18, "e": 36.32}, {"w": "מן", "s": 36.32, "e": 37.44}, {"w": "הגלעד", "s": 37.44, "e": 38.82}]}, {"s": 40.16, "e": 43.52, "sec": 1, "icons": ["1f411", "1f447"], "words": [{"w": "טלה", "s": 40.16, "e": 40.22}, {"w": "שחור", "s": 40.161, "e": 41.02}, {"w": "ורך", "s": 41.02, "e": 42.28}, {"w": "ירד", "s": 42.28, "e": 43.52}]}, {"s": 44.14, "e": 48.58, "sec": 1, "icons": ["1f622", "1f411"], "words": [{"w": "כבשה", "s": 44.14, "e": 45.1}, {"w": "פועה", "s": 45.1, "e": 46.18}, {"w": "בוכה", "s": 46.92, "e": 47.62}, {"w": "בדיר", "s": 47.62, "e": 48.58}]}, {"s": 48.98, "e": 52.5, "sec": 1, "icons": ["1f50d", "1f411"], "words": [{"w": "זה", "s": 48.98, "e": 49.68}, {"w": "בנה", "s": 49.68, "e": 50.14}, {"w": "הקט", "s": 50.14, "e": 50.98}, {"w": "אשר", "s": 50.98, "e": 52.38}, {"w": "אבד", "s": 52.38, "e": 52.5}]}, {"s": 56.98, "e": 61.76, "sec": 2, "icons": ["1f917", "1f411"], "words": [{"w": "ישוב", "s": 56.98, "e": 58.38}, {"w": "טלה", "s": 58.38, "e": 59.16}, {"w": "אל", "s": 59.16, "e": 59.98}, {"w": "חיק", "s": 59.98, "e": 60.98}, {"w": "האם", "s": 60.98, "e": 61.76}]}, {"s": 62.26, "e": 66.82, "sec": 2, "icons": ["1f6d6", "1f634"], "words": [{"w": "ישכב", "s": 62.26, "e": 63.44}, {"w": "בדיר", "s": 63.44, "e": 64.38}, {"w": "וירדם", "s": 64.38, "e": 66.82}]}, {"s": 69.42, "e": 71.52, "sec": 2, "icons": ["1f48b", "1f411"], "words": [{"w": "והכבשה", "s": 69.42, "e": 69.48}, {"w": "תישק", "s": 69.421, "e": 70.72}, {"w": "אותו", "s": 70.72, "e": 71.52}]}, {"s": 71.52, "e": 77.84, "sec": 2, "icons": ["1f5e3", "1f411"], "words": [{"w": "והיא", "s": 71.52, "e": 73.52}, {"w": "תקרא", "s": 73.52, "e": 74.24}, {"w": "אותו", "s": 74.24, "e": 75.66}, {"w": "בשם", "s": 75.66, "e": 77.84}]}, {"s": 88.9, "e": 93.34, "sec": 3, "icons": ["1f319", "1f333"], "words": [{"w": "נסתר", "s": 88.9, "e": 90.3}, {"w": "הליל", "s": 90.3, "e": 91.06}, {"w": "בין", "s": 91.06, "e": 91.52}, {"w": "הבדים", "s": 91.52, "e": 93.34}]}, {"s": 93.34, "e": 97.96, "sec": 3, "icons": ["1f9d9", "1f4dc"], "words": [{"w": "והנביא", "s": 93.34, "e": 95.88}, {"w": "הגלעדי", "s": 95.88, "e": 97.96}]}, {"s": 97.96, "e": 104.06, "sec": 3, "icons": ["1f92b", "1f3de"], "words": [{"w": "יורד", "s": 97.96, "e": 100.18}, {"w": "דומם", "s": 100.18, "e": 101.24}, {"w": "אל", "s": 101.24, "e": 101.44}, {"w": "הבקעה", "s": 101.44, "e": 104.06}]}, {"s": 104.46, "e": 109.1, "sec": 3, "icons": ["1f440", "1f634"], "words": [{"w": "לחזות", "s": 104.46, "e": 105.16}, {"w": "בשנת", "s": 105.16, "e": 106.16}, {"w": "הילדים", "s": 106.16, "e": 109.1}]}, {"s": 110.32, "e": 114.36, "sec": 4, "icons": ["1f917", "1f411"], "words": [{"w": "ישוב", "s": 110.32, "e": 111.02}, {"w": "טלה", "s": 111.02, "e": 111.98}, {"w": "אל", "s": 111.98, "e": 112.58}, {"w": "חיק", "s": 112.58, "e": 113.6}, {"w": "האם", "s": 113.6, "e": 114.36}]}, {"s": 115.2, "e": 119.36, "sec": 4, "icons": ["1f6d6", "1f634"], "words": [{"w": "ישכב", "s": 115.2, "e": 116.06}, {"w": "בדיר", "s": 116.06, "e": 117.02}, {"w": "וירדם", "s": 117.02, "e": 119.36}]}, {"s": 124.22, "e": 129.6, "sec": 4, "icons": ["1f5e3", "1f411"], "words": [{"w": "והיא", "s": 124.22, "e": 125.92}, {"w": "תקרא", "s": 125.92, "e": 126.94}, {"w": "אותו", "s": 127.5, "e": 128.2}, {"w": "בשם", "s": 128.2, "e": 129.6}]}, {"s": 129.6, "e": 134.14, "sec": 4, "icons": ["1f917", "1f411"], "words": [{"w": "ישוב", "s": 129.6, "e": 130.84}, {"w": "טלה", "s": 130.84, "e": 131.54}, {"w": "אל", "s": 131.54, "e": 132.44}, {"w": "חיק", "s": 132.44, "e": 132.92}, {"w": "האם", "s": 132.92, "e": 134.14}]}, {"s": 134.98, "e": 138.88, "sec": 4, "icons": ["1f6d6", "1f634"], "words": [{"w": "ישכב", "s": 134.98, "e": 135.72}, {"w": "בדיר", "s": 135.72, "e": 136.54}, {"w": "וירדם", "s": 136.54, "e": 138.88}]}, {"s": 145.16, "e": 150.14, "sec": 4, "icons": ["1f5e3", "1f411"], "words": [{"w": "והיא", "s": 145.16, "e": 145.86}, {"w": "תקרא", "s": 145.86, "e": 146.6}, {"w": "אותו", "s": 146.6, "e": 147.94}, {"w": "בשם", "s": 147.94, "e": 150.14}]}, {"s": 161.38, "e": 165.16, "sec": 5, "icons": ["1f306", "1f60c"], "words": [{"w": "זו", "s": 161.38, "e": 162.08}, {"w": "השעה", "s": 162.08, "e": 163.48}, {"w": "המרגיעה", "s": 163.48, "e": 165.16}]}], "imgBase": "img/"};
+const SONG = {"id": "1f3eb199-a143-4890-8b88-b0f466739661", "title": "ערב מול הגלעד", "choir": "צלילי מנשה", "duration": 182.361, "intro": ["26f0", "1f411"], "sections": [{"label": "בית 1", "type": "verse"}, {"label": "בית 2", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 3", "type": "verse"}, {"label": "פזמון", "type": "chorus"}], "lines": [{"s": 12.04, "e": 15.58, "sec": 0, "icons": ["1f333", "1f34e"], "words": [{"w": "האילנות", "s": 12.04, "e": 13.44}, {"w": "כל", "s": 13.44, "e": 13.84}, {"w": "כך", "s": 13.84, "e": 14.74}, {"w": "כבדים", "s": 14.74, "e": 15.58}]}, {"s": 17.02, "e": 20.52, "sec": 0, "icons": ["1f350", "1f33f"], "words": [{"w": "כופף", "s": 17.02, "e": 17.72}, {"w": "הפרי", "s": 17.72, "e": 18.34}, {"w": "את", "s": 18.34, "e": 18.92}, {"w": "הבדים", "s": 18.92, "e": 20.52}]}, {"s": 21.64, "e": 26.08, "sec": 0, "icons": ["1f306", "1f60c"], "words": [{"w": "זו", "s": 21.64, "e": 22.34}, {"w": "השעה", "s": 22.34, "e": 23.56}, {"w": "המרגיעה", "s": 23.56, "e": 26.08}]}, {"s": 26.56, "e": 31.34, "sec": 0, "icons": ["1f9d2", "1f634"], "words": [{"w": "בה", "s": 26.56, "e": 27.26}, {"w": "נרדמים", "s": 27.26, "e": 28.38}, {"w": "הילדים", "s": 28.38, "e": 31.34}]}, {"s": 34.48, "e": 38.82, "sec": 1, "icons": ["26f0", "1f3de"], "words": [{"w": "אל", "s": 34.48, "e": 35.18}, {"w": "הבקעה", "s": 35.18, "e": 36.32}, {"w": "מן", "s": 36.32, "e": 37.44}, {"w": "הגלעד", "s": 37.44, "e": 38.82}]}, {"s": 40.16, "e": 43.52, "sec": 1, "icons": ["1f411", "1f447"], "words": [{"w": "טלה", "s": 40.16, "e": 40.22}, {"w": "שחור", "s": 40.161, "e": 41.02}, {"w": "ורך", "s": 41.02, "e": 42.28}, {"w": "ירד", "s": 42.28, "e": 43.52}]}, {"s": 44.14, "e": 48.58, "sec": 1, "icons": ["1f622", "1f411"], "words": [{"w": "כבשה", "s": 44.14, "e": 45.1}, {"w": "פועה", "s": 45.1, "e": 46.18}, {"w": "בוכה", "s": 46.92, "e": 47.62}, {"w": "בדיר", "s": 47.62, "e": 48.58}]}, {"s": 48.98, "e": 52.5, "sec": 1, "icons": ["1f50d", "1f411"], "words": [{"w": "זה", "s": 48.98, "e": 49.68}, {"w": "בנה", "s": 49.68, "e": 50.14}, {"w": "הקט", "s": 50.14, "e": 50.98}, {"w": "אשר", "s": 50.98, "e": 52.38}, {"w": "אבד", "s": 52.38, "e": 52.5}]}, {"s": 56.98, "e": 61.76, "sec": 2, "icons": ["1f917", "1f411"], "words": [{"w": "ישוב", "s": 56.98, "e": 58.38}, {"w": "טלה", "s": 58.38, "e": 59.16}, {"w": "אל", "s": 59.16, "e": 59.98}, {"w": "חיק", "s": 59.98, "e": 60.98}, {"w": "האם", "s": 60.98, "e": 61.76}]}, {"s": 62.26, "e": 66.82, "sec": 2, "icons": ["1f6d6", "1f634"], "words": [{"w": "ישכב", "s": 62.26, "e": 63.44}, {"w": "בדיר", "s": 63.44, "e": 64.38}, {"w": "וירדם", "s": 64.38, "e": 66.82}]}, {"s": 69.42, "e": 71.52, "sec": 2, "icons": ["1f48b", "1f411"], "words": [{"w": "והכבשה", "s": 69.42, "e": 69.48}, {"w": "תישק", "s": 69.421, "e": 70.72}, {"w": "אותו", "s": 70.72, "e": 71.52}]}, {"s": 71.52, "e": 77.84, "sec": 2, "icons": ["1f5e3", "1f411"], "words": [{"w": "והיא", "s": 71.52, "e": 73.52}, {"w": "תקרא", "s": 73.52, "e": 74.24}, {"w": "אותו", "s": 74.24, "e": 75.66}, {"w": "בשם", "s": 75.66, "e": 77.84}]}, {"s": 88.9, "e": 93.34, "sec": 3, "icons": ["1f319", "1f333"], "words": [{"w": "נסתר", "s": 88.9, "e": 90.3}, {"w": "הליל", "s": 90.3, "e": 91.06}, {"w": "בין", "s": 91.06, "e": 91.52}, {"w": "הבדים", "s": 91.52, "e": 93.34}]}, {"s": 93.34, "e": 97.96, "sec": 3, "icons": ["1f9d9", "1f4dc"], "words": [{"w": "והנביא", "s": 93.34, "e": 95.88}, {"w": "הגלעדי", "s": 95.88, "e": 97.96}]}, {"s": 97.96, "e": 104.06, "sec": 3, "icons": ["1f92b", "1f3de"], "words": [{"w": "יורד", "s": 97.96, "e": 100.18}, {"w": "דומם", "s": 100.18, "e": 101.24}, {"w": "אל", "s": 101.24, "e": 101.44}, {"w": "הבקעה", "s": 101.44, "e": 104.06}]}, {"s": 104.46, "e": 109.1, "sec": 3, "icons": ["1f440", "1f634"], "words": [{"w": "לחזות", "s": 104.46, "e": 105.16}, {"w": "בשנת", "s": 105.16, "e": 106.16}, {"w": "הילדים", "s": 106.16, "e": 109.1}]}, {"s": 110.32, "e": 114.36, "sec": 4, "icons": ["1f917", "1f411"], "words": [{"w": "ישוב", "s": 110.32, "e": 111.02}, {"w": "טלה", "s": 111.02, "e": 111.98}, {"w": "אל", "s": 111.98, "e": 112.58}, {"w": "חיק", "s": 112.58, "e": 113.6}, {"w": "האם", "s": 113.6, "e": 114.36}]}, {"s": 115.2, "e": 119.36, "sec": 4, "icons": ["1f6d6", "1f634"], "words": [{"w": "ישכב", "s": 115.2, "e": 116.06}, {"w": "בדיר", "s": 116.06, "e": 117.02}, {"w": "וירדם", "s": 117.02, "e": 119.36}]}, {"s": 124.22, "e": 129.6, "sec": 4, "icons": ["1f5e3", "1f411"], "words": [{"w": "והיא", "s": 124.22, "e": 125.92}, {"w": "תקרא", "s": 125.92, "e": 126.94}, {"w": "אותו", "s": 127.5, "e": 128.2}, {"w": "בשם", "s": 128.2, "e": 129.6}]}, {"s": 129.6, "e": 134.14, "sec": 4, "icons": ["1f917", "1f411"], "words": [{"w": "ישוב", "s": 129.6, "e": 130.84}, {"w": "טלה", "s": 130.84, "e": 131.54}, {"w": "אל", "s": 131.54, "e": 132.44}, {"w": "חיק", "s": 132.44, "e": 132.92}, {"w": "האם", "s": 132.92, "e": 134.14}]}, {"s": 134.98, "e": 138.88, "sec": 4, "icons": ["1f6d6", "1f634"], "words": [{"w": "ישכב", "s": 134.98, "e": 135.72}, {"w": "בדיר", "s": 135.72, "e": 136.54}, {"w": "וירדם", "s": 136.54, "e": 138.88}]}, {"s": 145.16, "e": 150.14, "sec": 4, "icons": ["1f5e3", "1f411"], "words": [{"w": "והיא", "s": 145.16, "e": 145.86}, {"w": "תקרא", "s": 145.86, "e": 146.6}, {"w": "אותו", "s": 146.6, "e": 147.94}, {"w": "בשם", "s": 147.94, "e": 150.14}]}, {"s": 161.38, "e": 165.16, "sec": 4, "icons": ["1f306", "1f60c"], "words": [{"w": "זו", "s": 161.38, "e": 162.08}, {"w": "השעה", "s": 162.08, "e": 163.48}, {"w": "המרגיעה", "s": 163.48, "e": 165.16}]}], "imgBase": "img/"};
 const LEAD = 0.45;          // the picture arrives this many seconds before the line is sung
 const GAP_CUE = 3.0;        // a silence longer than this shows the "next line" cue
 const $ = id => document.getElementById(id);
@@ -577,7 +585,23 @@ function loop() {
 }
 
 /* ---------- A-B: repeat one part of the song, by whole lines ---------- */
-const AB = { ia: -1, ib: -1, a: null, b: null, last: 0 };
+const AB = { ia: -1, ib: -1, a: null, b: null, last: 0, sec: -1 };
+/* the song's parts in order, from each line's section; a chorus sung several times is numbered */
+function secRuns() {
+  const L = SONG.lines, S = SONG.sections || [], out = [];
+  L.forEach((l, i) => { const r = out[out.length - 1]; if (r && r.k === l.sec) r.b = i; else out.push({ k: l.sec, a: i, b: i }); });
+  const nCh = out.filter(r => S[r.k] && S[r.k].type === 'chorus').length; let c = 0;
+  out.forEach(r => { const s = S[r.k] || {}; r.label = s.type === 'chorus' ? (nCh > 1 ? `פזמון ${++c}` : 'פזמון') : (s.label || 'קטע'); });
+  return out;
+}
+const SECS = secRuns();
+function secLoop(i) {
+  if (AB.sec === i) { abClear(); return; } // a second tap stops the repeat; the song plays on
+  const L = SONG.lines, r = SECS[i];
+  AB.ia = r.a; AB.ib = r.b; AB.sec = i;
+  AB.a = Math.max(0, L[r.a].s - 1.0); AB.b = Math.min(SONG.duration - 0.05, L[r.b].e + 0.5);
+  seekTo(AB.a); AB.last = AB.a; active.play().catch(() => {}); abShow();
+}
 function abLineFrom(t) { // A = the line about to be sung (a tap on the strip lands 1.2 s before its line)
   const L = SONG.lines; let i = 0;
   for (let k = 0; k < L.length; k++) if (L[k].s - 1.3 <= t) i = k;
@@ -589,7 +613,7 @@ function abLineTo(t) { // B = the line just sung, even when B is pressed a momen
   return i;
 }
 function abSet(which) {
-  const L = SONG.lines, t = nowT();
+  const L = SONG.lines, t = nowT(); AB.sec = -1;
   if (which === 'a') AB.ia = abLineFrom(t); else AB.ib = abLineTo(t);
   if (AB.ia >= 0 && AB.ib >= 0 && AB.ib < AB.ia) [AB.ia, AB.ib] = [AB.ib, AB.ia];
   AB.a = AB.ia >= 0 ? Math.max(0, L[AB.ia].s - 1.0) : null;
@@ -597,7 +621,7 @@ function abSet(which) {
   if (AB.a !== null && AB.b !== null && which === 'b') { seekTo(AB.a); AB.last = AB.a; } // the part starts over at once, so it is heard right away
   abShow();
 }
-function abClear() { AB.ia = AB.ib = -1; AB.a = AB.b = null; abShow(); }
+function abClear() { AB.ia = AB.ib = -1; AB.a = AB.b = null; AB.sec = -1; abShow(); }
 function abShow() {
   const on = AB.a !== null && AB.b !== null, d = SONG.duration;
   $('abA').setAttribute('aria-pressed', String(AB.ia >= 0));
@@ -609,8 +633,9 @@ function abShow() {
     const W = $('seek').clientWidth - 16, raw = W * (AB.b - AB.a) / d, w = Math.max(14, raw);
     band.style.left = `${(8 + W * AB.a / d - (w - raw) / 2).toFixed(1)}px`; band.style.width = `${w.toFixed(1)}px`;
   }
+  document.querySelectorAll('[data-sec]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sec === AB.sec)));
   const h = $('abHint'); h.classList.toggle('on', on);
-  h.textContent = on ? (AB.ia === AB.ib ? `חוזר על שורה ${AB.ia + 1}, שוב ושוב.` : `חוזר על שורות ${AB.ia + 1} עד ${AB.ib + 1}, שוב ושוב.`)
+  h.textContent = on && AB.sec >= 0 ? `חוזרים על ${SECS[AB.sec].label} שוב ושוב.` : on ? (AB.ia === AB.ib ? `חוזרים על שורה ${AB.ia + 1} שוב ושוב.` : `חוזרים על שורות ${AB.ia + 1} עד ${AB.ib + 1} שוב ושוב.`)
     : AB.ia >= 0 ? `התחלה: שורה ${AB.ia + 1}. עכשיו לחצו "עד כאן" כשהקטע נגמר.`
     : AB.ib >= 0 ? `סוף: שורה ${AB.ib + 1}. עכשיו בחרו את שורת ההתחלה ולחצו "מכאן".`
     : 'לתרגול קטע: "מכאן" בתחילתו, "עד כאן" בסופו, והוא יחזור שוב ושוב.';
@@ -720,6 +745,11 @@ if (!RENDER) {
   $('abA').addEventListener('click', () => abSet('a'));
   $('abB').addEventListener('click', () => abSet('b'));
   $('abX').addEventListener('click', abClear);
+  if (SECS.length > 1) {
+    $('secBtns').innerHTML = SECS.map((r, i) => `<button data-sec="${i}" aria-pressed="false">${r.label}</button>`).join('');
+    $('secBtns').querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => secLoop(+b.dataset.sec)));
+    $('secRow').hidden = false;
+  }
   addEventListener('resize', () => { if (AB.a !== null && AB.b !== null) abShow(); });
   abShow();
   wire(A.vocals); wire(A.playback); // a part's recording is wired when it is first made (partEl)
