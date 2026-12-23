@@ -122,6 +122,11 @@ body.art .chip.future { opacity: .62; }
 .next img { width: 30px; height: 30px; flex: none; }
 .next .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 body.nolyrics .next .txt { display: none; }
+/* no pictures at all: for singers who know the words, and in the car (Ziv 23-Dec); nothing is drawn while it is on */
+#picsSeg { display: flex; } #picsSeg button { flex: 1 1 0; min-width: 0; font-size: 15px; padding: 11px 2px; white-space: nowrap; }
+#picsSeg button[hidden] { display: none; }
+body.nopics .stage, body.nopics .strip-wrap, body.nopics .next img, body.nopics .next canvas { display: none; }
+body.nopics.nolyrics .next { display: none; }
 
 /* Story strip: every line of the song as a picture, in order */
 .strip-wrap { position: relative; }
@@ -230,9 +235,10 @@ body.render .progress { display: block; }
     </div>
     <div class="switches" style="margin-top:14px">
       <div class="sw" id="picsRow" hidden><span class="k">תמונות</span>
-        <div class="seg" role="group" aria-label="תמונות">
+        <div class="seg" id="picsSeg" role="group" aria-label="תמונות">
           <button data-pics="art" aria-pressed="true">ציור חי</button>
           <button data-pics="emoji" aria-pressed="false">אימוג'י</button>
+          <button data-pics="none" aria-pressed="false">בלי תמונות</button>
         </div>
       </div>
       <div class="sw"><span class="k">מילים</span>
@@ -337,7 +343,7 @@ function paintArt(t) {
     ART.frame(artG, artCv.width, artCv.height, cover && !RENDER ? ART.coverT : t, { idle });
     if (coverPic) { const k = 1 - (p - coverAt) / 550; if (k <= 0) coverPic = null; else { artG.save(); artG.setTransform(1, 0, 0, 1, 0, 0); artG.globalAlpha = k * k * (3 - 2 * k); artG.drawImage(coverPic, 0, 0, artCv.width, artCv.height); artG.restore(); } }
   }
-  catch (e) { console.error('drawing failed, back to emoji:', e); artOk = false; setPics('emoji', false); $('picsRow').hidden = true; return; }
+  catch (e) { console.error('drawing failed, back to emoji:', e); artOk = false; setPics(picsMode === 'none' ? 'none' : 'emoji', false); document.querySelector('[data-pics="art"]').hidden = true; return; }
   // a slow phone gets a slightly softer picture instead of a jerky one
   artMs += performance.now() - t0; if (++artN === 40) { const avg = artMs / artN; if (avg > 20 && artDpr > .8) artDpr = Math.max(.75, artDpr * .8); artMs = artN = 0; }
 }
@@ -372,10 +378,13 @@ function drawThumbs() {
   const step = () => { if (i >= SONG.lines.length) return; copyThumb(chips[i].querySelector('canvas'), SONG.lines[i], 112, 112); i++; next(step); };
   next(step);
 }
+let picsMode = 'art';
 function setPics(mode, save = true) {
-  artOn = artOk && mode === 'art';
+  picsMode = mode === 'none' ? 'none' : mode === 'art' && artOk ? 'art' : 'emoji';
+  artOn = picsMode === 'art';
   document.body.classList.toggle('art', artOn);
-  document.querySelectorAll('[data-pics]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pics === 'art') === artOn)));
+  document.body.classList.toggle('nopics', picsMode === 'none');
+  document.querySelectorAll('[data-pics]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pics === picsMode)));
   if (save) try { localStorage.setItem('mv-pics', mode); } catch (e) {}
   if (artOn) { drawThumbs(); warmUp(); }
   shown.key = ''; shown.cur = '';
@@ -725,8 +734,8 @@ if (!RENDER) {
   document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === audioMode)));
   ready();
   let wantPics = qs.get('pics'); try { wantPics = wantPics || localStorage.getItem('mv-pics'); } catch (e) {}
-  $('picsRow').hidden = !artOk;
-  setPics(wantPics === 'emoji' ? 'emoji' : 'art', false);
+  $('picsRow').hidden = false; document.querySelector('[data-pics="art"]').hidden = !artOk; // no drawing: emoji or no pictures
+  setPics(wantPics === 'emoji' || wantPics === 'none' ? wantPics : 'art', false);
   requestAnimationFrame(loop);
 } else {
   setLyrics(lyricsOn);
