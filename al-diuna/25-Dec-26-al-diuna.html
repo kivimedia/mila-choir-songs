@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23181c48'/%3E%3Cpath d='M26 44V18l22-5v26' fill='none' stroke='%23ffcf4a' stroke-width='5' stroke-linejoin='round'/%3E%3Cellipse cx='20' cy='45' rx='8' ry='6' fill='%23ffcf4a'/%3E%3Cellipse cx='42' cy='40' rx='8' ry='6' fill='%23ffcf4a'/%3E%3C/svg%3E">
+<title>תן לשים את הראש על דיונה - סרטון זיכרון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg1: #0b1130;
+  --bg2: #1b1447;
+  --ink: #ffffff;
+  --ink-2: rgba(255,255,255,.82);
+  --ink-3: rgba(255,255,255,.72);
+  --line: rgba(255,255,255,.14);
+  --card: rgba(255,255,255,.06);
+  --gold: #ffcf4a;
+  --glow: 67,97,238;
+  --ctl: #1d2452;
+  --ctl-on: #ffcf4a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 50% 0%, var(--bg2) 0%, var(--bg1) 60%) fixed, var(--bg1);
+  color: var(--ink);
+  font-family: Rubik, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button { font: inherit; color: inherit; }
+img { background: transparent; }
+.app {
+  max-width: 560px; margin: 0 auto; min-height: 100%;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+}
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+header h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0; }
+header .sub { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
+/* back to the list of songs (Ziv 23-Dec); never in a video */
+.back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; margin: -6px 0 -10px; padding: 0 2px;
+  color: var(--gold); font-size: 16px; font-weight: 500; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.back:focus-visible { outline: 3px solid #8bc6ff; outline-offset: 2px; border-radius: 6px; }
+body.render .back { display: none; }
+
+/* Stage: the pictures for the line being sung */
+.stage {
+  position: relative; border-radius: 26px; overflow: hidden;
+  height: clamp(210px, 33vh, 330px);
+  background:
+    radial-gradient(60% 70% at 50% 55%, rgba(var(--glow),.42) 0%, rgba(var(--glow),.10) 55%, rgba(var(--glow),0) 80%),
+    var(--card);
+  border: 1px solid var(--line);
+  transition: background .6s;
+}
+.sec {
+  position: absolute; top: 12px; right: 14px; font-size: 14px; font-weight: 500;
+  color: var(--ink-2); background: rgba(0,0,0,.28); padding: 4px 10px; border-radius: 8px;
+}
+.count {
+  position: absolute; top: 12px; left: 14px; font-size: 14px; font-weight: 500;
+  color: var(--ink-2); background: rgba(0,0,0,.28); padding: 4px 10px; border-radius: 8px;
+}
+.sec:empty, .count:empty { display: none; }
+.pics {
+  position: absolute; inset: 40px 10px 10px; display: flex; align-items: center; justify-content: center;
+  gap: 4%;
+}
+.pics img { display: block; width: var(--pic); height: var(--pic); object-fit: contain; will-change: transform, opacity; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+.pics.n1 { --pic: min(48vw, 210px, 26vh); }
+.pics.n2 { --pic: min(37vw, 180px, 24vh); }
+.pics.n3 { --pic: min(27vw, 130px, 20vh); }
+.cue {
+  position: absolute; inset: 40px 12px 12px; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+}
+.cue .big { font-size: clamp(30px, 9vw, 42px); font-weight: 800; line-height: 1.15; }
+.cue .msg { font-size: 18px; color: var(--ink-2); }
+.cue .mini { display: flex; gap: 10px; justify-content: center; }
+.cue .mini img { width: 64px; height: 64px; opacity: .9; }
+.stage.cueing .pics { display: none; }
+.stage.cueing .cue { display: flex; }
+
+/* Drawn mode: the stage is one living picture */
+#art { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+.artcue { display: none; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 500; color: #fff; background: rgba(12,8,40,.62); padding: 5px 12px; border-radius: 9px; white-space: nowrap; }
+body.art .stage { height: clamp(260px, 40vh, 440px); background: #15123f; }
+body.art #art { display: block; }
+body.art .pics, body.art .stage.cueing .cue { display: none; }
+body.art .artcue:not(:empty) { display: block; }
+body.art .sec, body.art .count { background: rgba(12,8,40,.55); color: #fff; }
+body.art .chip { overflow: hidden; }
+.chip canvas, .next canvas { display: none; }
+body.art .chip canvas { display: block; width: 100%; height: 100%; border-radius: 10px; }
+body.art .chip img, body.art .next img { display: none; }
+body.art .next canvas { display: block; width: 44px; height: 34px; border-radius: 8px; flex: none; }
+body.art .chip.future { opacity: .62; }
+
+/* Lyrics */
+.lyrics { min-height: 120px; display: flex; flex-direction: column; gap: 10px; }
+.now {
+  font-size: clamp(26px, 7.4vw, 34px); font-weight: 700; line-height: 1.32; min-height: 2.64em;
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 .32em;
+}
+.now .w { color: var(--ink-3); transition: color .12s; }
+.now .w.done { color: var(--ink); }
+.now .w.on { color: var(--gold); }
+.now .gap { color: var(--ink-3); font-weight: 500; font-size: .8em; }
+.now.card { flex-direction: column; flex-wrap: nowrap; gap: 4px; font-size: clamp(22px, 6.2vw, 28px); line-height: 1.25; }
+.now.card .row { color: var(--ink); display: flex; flex-wrap: wrap; gap: 0 .32em; }
+.blank { display: inline-block; height: .5em; margin-top: .45em; border-radius: 6px; background: rgba(255,255,255,.22); overflow: hidden; position: relative; }
+.blank i { position: absolute; inset: 0 0 0 auto; width: 0; background: var(--gold); border-radius: 6px; }
+.blank.done i { background: #fff; }
+.next { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--ink-2); min-height: 34px; }
+.next .lbl { font-size: 14px; color: var(--ink-3); border: 1px solid var(--line); padding: 2px 8px; border-radius: 6px; flex: none; }
+.next img { width: 30px; height: 30px; flex: none; }
+.next .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+body.nolyrics .next .txt { display: none; }
+/* no pictures at all: for singers who know the words, and in the car (Ziv 23-Dec); nothing is drawn while it is on */
+#picsSeg { display: flex; } #picsSeg button { flex: 1 1 0; min-width: 0; font-size: 15px; padding: 11px 2px; white-space: nowrap; }
+#picsSeg button[hidden] { display: none; }
+body.nopics .stage, body.nopics .strip-wrap, body.nopics .next img, body.nopics .next canvas { display: none; }
+body.nopics.nolyrics .next { display: none; }
+
+/* Story strip: every line of the song as a picture, in order */
+.strip-wrap { position: relative; }
+.strip-h { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-3); margin: 0 2px 6px; }
+.strip {
+  display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: none; scroll-behavior: smooth;
+}
+.strip::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; width: 50px; height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+  display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform .2s, opacity .2s, border-color .2s;
+}
+.chip img { width: 34px; height: 34px; }
+.chip.future { opacity: .5; }
+.chip.cur { border: 2px solid var(--gold); transform: scale(1.12); opacity: 1; background: rgba(255,207,74,.12); }
+.sep { flex: none; width: 2px; border-radius: 2px; background: var(--line); margin: 8px 3px; }
+
+/* Transport */
+.transport { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.tbtns { display: flex; align-items: center; gap: 8px; }
+.ibtn { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--ctl); display: grid; place-items: center; cursor: pointer; }
+.ibtn svg { width: 22px; height: 22px; fill: #fff; }
+.play { width: 60px; height: 60px; border-radius: 50%; background: var(--gold); border: 0; }
+.play svg { width: 28px; height: 28px; fill: #1b1447; }
+.time { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; direction: ltr; }
+.seek { width: 100%; accent-color: var(--gold); direction: ltr; height: 28px; background: transparent; }
+
+/* Switches */
+.switches { display: grid; gap: 10px; }
+.sw { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; }
+.sw[hidden] { display: none; }
+.sw .k { font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--ctl); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { border: 0; background: transparent; padding: 11px 6px; border-radius: 9px; font-size: 16px; font-weight: 500; color: #fff; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ctl-on); color: #1b1447; font-weight: 700; }
+/* A-B: repeat one part of the song */
+.seg.seg3 { grid-template-columns: 1fr 1fr 1fr; }
+.seg.seg3 button { font-size: 15px; padding: 11px 2px; white-space: nowrap; }
+.seg button:disabled { color: rgba(255,255,255,.65); cursor: default; }
+#partSeg { grid-template-columns: repeat(var(--n, 5), 1fr); }
+#partSeg button { font-size: 15px; padding: 11px 2px; white-space: nowrap; }
+#partSeg[hidden], #partNone[hidden] { display: none; }
+body:not(.render) .stage { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tapflash { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.5);
+  display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .5s ease-out .3s; z-index: 4; } /* held a moment, then fades */
+.tapflash.on { opacity: 1; transition: none; }
+.tapflash svg { width: 36px; height: 36px; fill: #fff; }
+/* one button per part of the song (verse, chorus): a tap repeats that part (Ziv 23-Dec) */
+.secs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--ctl); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.secs button { flex: 1 0 auto; min-width: 66px; min-height: 42px; border: 0; background: transparent; padding: 9px 8px; border-radius: 9px; font-size: 15px; font-weight: 500; color: #fff; cursor: pointer; white-space: nowrap; }
+.secs button[aria-pressed="true"] { background: var(--ctl-on); color: #1b1447; font-weight: 700; }
+.secs button:focus-visible { outline: 3px solid #8bc6ff; outline-offset: 1px; }
+#partNone { margin: 0; } /* a song with no part recordings says so, so the row never looks missing (Michal, 23-Dec) */
+.abhint { grid-column: 2; margin: 2px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.abhint.on { color: var(--gold); }
+.seekbox { position: relative; min-width: 0; }
+.abband { position: absolute; top: 50%; height: 18px; transform: translateY(-50%); border: 2px solid var(--gold); border-radius: 6px; background: rgba(255,207,74,.16); pointer-events: none; }
+.chip.inloop { outline: 2px dashed var(--gold); outline-offset: 2px; }
+.status { font-size: 14px; color: var(--ink-2); text-align: center; min-height: 20px; }
+.status.err { color: #ffb4a8; }
+
+/* Render mode: a clean 9:16 frame for the MP4 */
+body.render .controls { display: none; }
+body.render .app { height: 100vh; padding: 18px 16px; }
+body.render .stage { height: 44vh; }
+body.render .progress { display: block; }
+.progress { display: none; height: 6px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; direction: ltr; }
+.progress i { display: block; height: 100%; width: 0; background: var(--gold); }
+@media (min-width: 900px) {
+  .app { padding-top: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" id="back" href="../">→ לכל השירים</a>
+  <header>
+    <h1 id="title"></h1>
+    <span class="sub" id="sub"></span>
+  </header>
+
+  <section class="stage" id="stage" aria-live="polite">
+    <span class="sec" id="sec"></span>
+    <span class="count" id="count"></span>
+    <canvas id="art" aria-hidden="true"></canvas>
+    <span class="artcue" id="artcue"></span>
+    <div class="pics" id="pics"></div>
+    <div class="tapflash" id="tapflash" aria-hidden="true"></div>
+    <div class="cue" id="cue">
+      <div class="big" id="cueBig"></div>
+      <div class="mini" id="cueMini"></div>
+      <div class="msg" id="cueMsg"></div>
+    </div>
+  </section>
+
+  <section class="lyrics">
+    <div class="now" id="now"></div>
+    <div class="next" id="next"></div>
+  </section>
+
+  <section class="strip-wrap">
+    <div class="strip-h"><span>הסיפור של השיר, שורה אחרי שורה</span><span id="stripPos"></span></div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <div class="progress" id="progress"><i></i></div>
+
+  <section class="controls">
+    <div class="transport">
+      <div class="tbtns">
+        <button class="ibtn" id="prev" aria-label="לשורה הקודמת"><svg viewBox="0 0 24 24"><path d="M7 5h2v14H7zM20 6v12l-9-6z"/></svg></button>
+        <button class="ibtn play" id="play" aria-label="נגן"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="ibtn" id="nextBtn" aria-label="לשורה הבאה"><svg viewBox="0 0 24 24"><path d="M15 5h2v14h-2zM4 6v12l9-6z"/></svg></button>
+      </div>
+      <div class="seekbox"><input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="מיקום בשיר"><i class="abband" id="abBand" hidden></i></div>
+      <span class="time" id="time">0:00</span>
+    </div>
+    <div class="switches" style="margin-top:14px">
+      <div class="sw" id="picsRow" hidden><span class="k">סרטון</span>
+        <div class="seg" id="picsSeg" role="group" aria-label="סרטון">
+          <button data-pics="art" aria-pressed="true">ציור חי</button>
+          <button data-pics="emoji" aria-pressed="false">אימוג'י</button>
+          <button data-pics="none" aria-pressed="false">בלי סרטון</button>
+        </div>
+      </div>
+      <div class="sw"><span class="k">מילים</span>
+        <div class="seg" role="group" aria-label="מילים">
+          <button data-lyrics="1" aria-pressed="true">עם מילים</button>
+          <button data-lyrics="0" aria-pressed="false">בלי מילים</button>
+        </div>
+      </div>
+      <div class="sw"><span class="k">שמע</span>
+        <div class="seg" role="group" aria-label="שמע">
+          <button data-audio="vocals" aria-pressed="true">פלייבק + שירה</button>
+          <button data-audio="playback" aria-pressed="false">פלייבק בלבד</button>
+        </div>
+      </div>
+      <div class="sw" id="partRow" hidden><span class="k">קול</span>
+        <div class="seg" id="partSeg" role="group" aria-label="איזה קול לשמוע"></div>
+        <p class="abhint" id="partNone" hidden>בשיר הזה אין עדיין הקלטה נפרדת לכל קול.</p>
+      </div>
+      <div class="sw" id="secRow" hidden><span class="k">חלק</span>
+        <div class="secs" id="secBtns" role="group" aria-label="חזרה על בית או פזמון"></div>
+      </div>
+      <div class="sw" id="abRow"><span class="k">חזרה</span>
+        <div class="seg seg3" role="group" aria-label="חזרה על קטע">
+          <button id="abA" aria-pressed="false">A · מכאן</button>
+          <button id="abB" aria-pressed="false">B · עד כאן</button>
+          <button id="abX" disabled>ביטול</button>
+        </div>
+        <p class="abhint" id="abHint" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="status" id="status">טוען את השיר...</p>
+  </section>
+</div>
+
+<audio id="aVocals" preload="auto" src="audio/vocals.mp3"></audio>
+<audio id="aPlayback" preload="auto" src="audio/playback.mp3"></audio>
+
+<script src="../art/engine.js?v=9b139abf6d"></script>
+<script src="../art/al-diuna.js?v=b2901c48f2"></script>
+<script>
+const SONG = {"id": "gsh-diuna", "title": "תן לשים את הראש על דיונה", "choir": "צלילי מנשה", "duration": 145.806, "intro": ["1f42a", "1f3b6"], "sections": [{"label": "פזמון", "type": "chorus"}, {"label": "בית 1", "type": "verse"}, {"label": "פזמון", "type": "chorus"}, {"label": "בית 2", "type": "verse"}, {"label": "פזמון", "type": "chorus"}], "lines": [{"s": 8.32, "e": 11.32, "sec": 0, "icons": ["1f3dc", "1f60c"], "words": [{"w": "תן", "s": 8.32, "e": 8.6}, {"w": "לשים", "s": 8.6, "e": 9.04}, {"w": "ת'ראש", "s": 9.04, "e": 9.87}, {"w": "על", "s": 9.87, "e": 10.08}, {"w": "דיונה", "s": 10.08, "e": 11.32}]}, {"s": 12.36, "e": 14.74, "sec": 0, "icons": ["1f9da", "1fabd"], "words": [{"w": "תן", "s": 12.36, "e": 12.58}, {"w": "למוזות", "s": 12.58, "e": 13.48}, {"w": "קצת", "s": 13.48, "e": 13.88}, {"w": "לרום", "s": 13.88, "e": 14.74}]}, {"s": 16.24, "e": 19.02, "sec": 0, "icons": ["1f6cc", "23f0"], "words": [{"w": "תן", "s": 16.24, "e": 16.5}, {"w": "לנוח", "s": 16.5, "e": 17.68}, {"w": "כל", "s": 17.68, "e": 17.93}, {"w": "שעה", "s": 17.93, "e": 19.02}]}, {"s": 20.31, "e": 22.88, "sec": 0, "icons": ["1fa96", "1f1ee_1f1f1"], "words": [{"w": "תן", "s": 20.31, "e": 20.44}, {"w": "את", "s": 20.44, "e": 20.68}, {"w": "הכבוד", "s": 20.68, "e": 21.52}, {"w": "לצה\"ל", "s": 21.52, "e": 22.88}]}, {"s": 23.84, "e": 26.6, "sec": 0, "icons": ["1f3dc", "1f60c"], "words": [{"w": "תן", "s": 23.84, "e": 24.08}, {"w": "לשים", "s": 24.08, "e": 24.52}, {"w": "ת'ראש", "s": 24.52, "e": 25.3}, {"w": "על", "s": 25.3, "e": 25.48}, {"w": "דיונה", "s": 25.48, "e": 26.6}]}, {"s": 27.6, "e": 29.9, "sec": 0, "icons": ["1f9da", "1fabd"], "words": [{"w": "תן", "s": 27.6, "e": 27.84}, {"w": "למוזות", "s": 27.84, "e": 28.68}, {"w": "קצת", "s": 28.68, "e": 29.08}, {"w": "לרום", "s": 29.08, "e": 29.9}]}, {"s": 31.34, "e": 35.2, "sec": 0, "icons": ["1f6cc", "23f0"], "words": [{"w": "תן", "s": 31.34, "e": 31.63}, {"w": "לנוח", "s": 31.63, "e": 32.75}, {"w": "כל", "s": 32.75, "e": 33.0}, {"w": "שעה", "s": 33.0, "e": 35.2}]}, {"s": 35.28, "e": 37.88, "sec": 0, "icons": ["1fa96", "1f1ee_1f1f1"], "words": [{"w": "תן", "s": 35.28, "e": 35.4}, {"w": "את", "s": 35.4, "e": 35.65}, {"w": "הכבוד", "s": 35.65, "e": 36.44}, {"w": "לצה\"ל", "s": 36.44, "e": 37.88}]}, {"s": 38.26, "e": 40.92, "sec": 1, "icons": ["23f3", "1f60e"], "words": [{"w": "קח", "s": 38.26, "e": 38.58}, {"w": "ת'זמן", "s": 38.58, "e": 39.54}, {"w": "ותהיה", "s": 39.54, "e": 40.5}, {"w": "קיצ'י", "s": 40.5, "e": 40.92}]}, {"s": 42.12, "e": 45.02, "sec": 1, "icons": ["1f525", "1f6ab"], "words": [{"w": "שום", "s": 42.12, "e": 42.38}, {"w": "דבר", "s": 42.38, "e": 43.08}, {"w": "פה", "s": 43.08, "e": 43.86}, {"w": "לא", "s": 44.04, "e": 44.2}, {"w": "בוער", "s": 44.2, "e": 45.02}]}, {"s": 45.84, "e": 48.68, "sec": 1, "icons": ["1f3ac", "1f3f0"], "words": [{"w": "רק", "s": 45.84, "e": 46.1}, {"w": "בסרט", "s": 46.1, "e": 47.18}, {"w": "של", "s": 47.18, "e": 47.62}, {"w": "וולט", "s": 47.62, "e": 48.1}, {"w": "דיסני", "s": 48.1, "e": 48.68}]}, {"s": 49.5, "e": 52.8, "sec": 1, "icons": ["1f335", "1f305"], "words": [{"w": "המדבר", "s": 49.5, "e": 50.3}, {"w": "שם", "s": 50.3, "e": 51.22}, {"w": "מתעורר", "s": 51.44, "e": 52.8}]}, {"s": 53.26, "e": 56.02, "sec": 1, "icons": ["2694", "1f4a5"], "words": [{"w": "מלחמות", "s": 53.26, "e": 54.36}, {"w": "ישנן", "s": 54.36, "e": 55.26}, {"w": "בשפע", "s": 55.26, "e": 56.02}]}, {"s": 56.78, "e": 59.38, "sec": 1, "icons": ["26c8", "1f62b"], "words": [{"w": "וצרות", "s": 56.78, "e": 57.56}, {"w": "כאן", "s": 57.56, "e": 58.42}, {"w": "לא", "s": 58.44, "e": 58.72}, {"w": "חסר", "s": 58.72, "e": 59.38}]}, {"s": 60.26, "e": 63.12, "sec": 1, "icons": ["1f680", "2194"], "words": [{"w": "אז", "s": 60.26, "e": 60.54}, {"w": "בין", "s": 60.54, "e": 60.8}, {"w": "טיל", "s": 60.8, "e": 61.54}, {"w": "לבין", "s": 61.54, "e": 62.44}, {"w": "רקטה", "s": 62.44, "e": 63.12}]}, {"s": 63.82, "e": 66.76, "sec": 1, "icons": ["1f334", "1f9d8"], "words": [{"w": "תן", "s": 63.82, "e": 64.04}, {"w": "לתפוס", "s": 64.04, "e": 65.12}, {"w": "רילקס", "s": 65.12, "e": 65.96}, {"w": "בצל", "s": 65.96, "e": 66.76}]}, {"s": 68.04, "e": 71.02, "sec": 2, "icons": ["1f3dc", "1f60c"], "words": [{"w": "תן", "s": 68.04, "e": 68.32}, {"w": "לשים", "s": 68.32, "e": 68.76}, {"w": "ת'ראש", "s": 68.76, "e": 69.59}, {"w": "על", "s": 69.59, "e": 69.8}, {"w": "דיונה", "s": 69.8, "e": 71.02}]}, {"s": 72.08, "e": 74.46, "sec": 2, "icons": ["1f9da", "1fabd"], "words": [{"w": "תן", "s": 72.08, "e": 72.3}, {"w": "למוזות", "s": 72.3, "e": 73.2}, {"w": "קצת", "s": 73.2, "e": 73.6}, {"w": "לרום", "s": 73.6, "e": 74.46}]}, {"s": 75.96, "e": 78.74, "sec": 2, "icons": ["1f6cc", "23f0"], "words": [{"w": "תן", "s": 75.96, "e": 76.22}, {"w": "לנוח", "s": 76.22, "e": 77.4}, {"w": "כל", "s": 77.4, "e": 77.65}, {"w": "שעה", "s": 77.65, "e": 78.74}]}, {"s": 80.03, "e": 82.62, "sec": 2, "icons": ["1fa96", "1f1ee_1f1f1"], "words": [{"w": "תן", "s": 80.03, "e": 80.16}, {"w": "את", "s": 80.16, "e": 80.4}, {"w": "הכבוד", "s": 80.4, "e": 81.24}, {"w": "לצה\"ל", "s": 81.24, "e": 82.62}]}, {"s": 83.56, "e": 86.34, "sec": 2, "icons": ["1f3dc", "1f60c"], "words": [{"w": "תן", "s": 83.56, "e": 83.8}, {"w": "לשים", "s": 83.8, "e": 84.24}, {"w": "ת'ראש", "s": 84.24, "e": 85.02}, {"w": "על", "s": 85.02, "e": 85.2}, {"w": "דיונה", "s": 85.2, "e": 86.34}]}, {"s": 87.32, "e": 89.74, "sec": 2, "icons": ["1f9da", "1fabd"], "words": [{"w": "תן", "s": 87.32, "e": 87.56}, {"w": "למוזות", "s": 87.56, "e": 88.4}, {"w": "קצת", "s": 88.4, "e": 88.8}, {"w": "לרום", "s": 88.8, "e": 89.74}]}, {"s": 91.06, "e": 94.92, "sec": 2, "icons": ["1f6cc", "23f0"], "words": [{"w": "תן", "s": 91.06, "e": 91.35}, {"w": "לנוח", "s": 91.35, "e": 92.47}, {"w": "כל", "s": 92.47, "e": 92.72}, {"w": "שעה", "s": 92.72, "e": 94.92}]}, {"s": 95.0, "e": 97.6, "sec": 2, "icons": ["1fa96", "1f1ee_1f1f1"], "words": [{"w": "תן", "s": 95.0, "e": 95.12}, {"w": "את", "s": 95.12, "e": 95.37}, {"w": "הכבוד", "s": 95.37, "e": 96.16}, {"w": "לצה\"ל", "s": 96.16, "e": 97.6}]}, {"s": 98.1, "e": 100.88, "sec": 3, "icons": ["1f469", "1f923"], "words": [{"w": "תניה", "s": 98.1, "e": 99.22}, {"w": "את", "s": 99.22, "e": 100.18}, {"w": "קורעת", "s": 100.18, "e": 100.88}]}, {"s": 101.6, "e": 104.34, "sec": 3, "icons": ["1f4ad", "1f495"], "words": [{"w": "כשאני", "s": 101.6, "e": 102.96}, {"w": "חולם", "s": 103.38, "e": 103.8}, {"w": "עלייך", "s": 103.8, "e": 104.34}]}, {"s": 105.42, "e": 108.26, "sec": 3, "icons": ["1f4a7", "1f97a"], "words": [{"w": "ודמעה", "s": 105.42, "e": 106.36}, {"w": "של", "s": 106.36, "e": 107.1}, {"w": "געגוע", "s": 107.1, "e": 108.26}]}, {"s": 109.12, "e": 111.84, "sec": 3, "icons": ["2728", "1f440"], "words": [{"w": "מתנוצצת", "s": 109.12, "e": 110.68}, {"w": "בעיניי", "s": 110.82, "e": 111.84}]}, {"s": 113.34, "e": 116.14, "sec": 4, "icons": ["1f3dc", "1f60c"], "words": [{"w": "תן", "s": 113.34, "e": 113.66}, {"w": "לשים", "s": 113.66, "e": 113.94}, {"w": "ת'ראש", "s": 113.94, "e": 114.82}, {"w": "על", "s": 114.82, "e": 114.96}, {"w": "דיונה", "s": 114.96, "e": 116.14}]}, {"s": 117.22, "e": 119.3, "sec": 4, "icons": ["1f9da", "1fabd"], "words": [{"w": "תן", "s": 117.22, "e": 117.32}, {"w": "למוזות", "s": 117.32, "e": 118.08}, {"w": "קצת", "s": 118.08, "e": 118.66}, {"w": "לרום", "s": 118.66, "e": 119.3}]}, {"s": 120.7, "e": 123.36, "sec": 4, "icons": ["1f6cc", "23f0"], "words": [{"w": "תן", "s": 120.7, "e": 121.06}, {"w": "לנוח", "s": 121.06, "e": 122.08}, {"w": "כל", "s": 122.08, "e": 122.3}, {"w": "שעה", "s": 122.3, "e": 123.36}]}, {"s": 124.32, "e": 127.06, "sec": 4, "icons": ["1fa96", "1f1ee_1f1f1"], "words": [{"w": "תן", "s": 124.32, "e": 124.68}, {"w": "את", "s": 124.68, "e": 124.9}, {"w": "הכבוד", "s": 124.9, "e": 125.62}, {"w": "לצה\"ל", "s": 125.62, "e": 127.06}]}, {"s": 127.94, "e": 130.58, "sec": 4, "icons": ["1f3dc", "1f60c"], "words": [{"w": "תן", "s": 127.94, "e": 128.18}, {"w": "לשים", "s": 128.18, "e": 128.6}, {"w": "ת'ראש", "s": 128.6, "e": 129.32}, {"w": "על", "s": 129.32, "e": 129.52}, {"w": "דיונה", "s": 129.52, "e": 130.58}]}, {"s": 131.62, "e": 133.74, "sec": 4, "icons": ["1f9da", "1fabd"], "words": [{"w": "תן", "s": 131.62, "e": 131.96}, {"w": "למוזות", "s": 131.96, "e": 132.7}, {"w": "קצת", "s": 132.7, "e": 133.06}, {"w": "לרום", "s": 133.06, "e": 133.74}]}, {"s": 135.26, "e": 137.92, "sec": 4, "icons": ["1f6cc", "23f0"], "words": [{"w": "תן", "s": 135.26, "e": 135.64}, {"w": "לנוח", "s": 135.64, "e": 136.6}, {"w": "כל", "s": 136.6, "e": 136.88}, {"w": "שעה", "s": 136.88, "e": 137.92}]}, {"s": 138.88, "e": 141.66, "sec": 4, "icons": ["1fa96", "1f1ee_1f1f1"], "words": [{"w": "תן", "s": 138.88, "e": 139.26}, {"w": "את", "s": 139.26, "e": 139.46}, {"w": "הכבוד", "s": 139.46, "e": 140.38}, {"w": "לצה\"ל", "s": 140.38, "e": 141.66}]}, {"s": 142.44, "e": 145.02, "sec": 4, "icons": ["1fa96", "1f1ee_1f1f1"], "words": [{"w": "תן", "s": 142.44, "e": 142.8}, {"w": "את", "s": 142.8, "e": 142.98}, {"w": "הכבוד", "s": 142.98, "e": 143.8}, {"w": "לצה\"ל", "s": 143.8, "e": 145.02}]}], "imgBase": "img/", "partsNote": "הקול הנפרד נשמע בשני הפזמונים הראשונים. בבתים ובפזמון האחרון שרים כולם."};
+const LEAD = 0.45;          // the picture arrives this many seconds before the line is sung
+const GAP_CUE = 3.0;        // a silence longer than this shows the "next line" cue
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const RENDER = qs.get('render') === '1';
+const img = cp => `${SONG.imgBase}${cp}.webp`;
+const fmt = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const easeOutBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const clamp01 = x => Math.max(0, Math.min(1, x));
+
+let lyricsOn = qs.get('lyrics') !== '0';
+let audioMode = qs.get('audio') === 'playback' ? 'playback' : 'vocals';
+try {
+  if (!qs.has('lyrics') && localStorage.getItem('mv-lyrics') === '0') lyricsOn = false;
+  if (!qs.has('audio') && localStorage.getItem('mv-audio') === 'playback') audioMode = 'playback';
+} catch (e) {}
+
+// Voice parts: the choir's own soprano/alto/tenor/bass recordings, only those that line up with this page's clock.
+// A part's audio is fetched the first time it is picked; the pick is remembered for every song.
+const PARTS = ["soprano", "alto", "tenor", "bass"];
+const VNAME = { soprano: 'סופרן', alto: 'אלט', tenor: 'טנור', bass: 'בס' };
+let part = 'all';
+try { const p = qs.get('part') || localStorage.getItem('mv-part'); if (PARTS.includes(p)) part = p; } catch (e) {}
+const A = { vocals: $('aVocals'), playback: $('aPlayback') };
+function partEl(v) {
+  if (!A['p:' + v]) { const a = new Audio(); a.preload = 'auto'; a.src = `audio/part-${v}.mp3`; A['p:' + v] = a; if (typeof wire === 'function' && !RENDER) wire(a); }
+  return A['p:' + v];
+}
+const elFor = mode => mode === 'playback' ? A.playback : part === 'all' ? A.vocals : partEl(part);
+const audioLabel = () => audioMode === 'playback' ? 'פלייבק בלבד - עכשיו אתם שרים' : part === 'all' ? 'פלייבק + שירה של המקהלה' : `קול ה${VNAME[part]}`;
+let active = RENDER ? A.vocals : elFor(audioMode);
+let clock = { t: 0, at: performance.now(), last: -1 };
+let renderT = 0;
+let shown = { kind: '', idx: -2, lyrics: null };
+let seeking = false;
+
+$('title').textContent = SONG.title;
+$('sub').textContent = SONG.choir;
+document.title = `${SONG.title} - סרטון זיכרון`;
+if (RENDER) document.body.classList.add('render');
+
+/* ---------- drawn mode (the drawings live in ../art/, one file per song) ---------- */
+const SLUG = 'al-diuna';
+let artOk = false, artOn = false;
+try { artOk = !!(window.ART && ART.load(SLUG, SONG)); } catch (e) { console.warn('drawn mode is off for this song:', e.message); }
+const artCv = $('art'), artG = artOk ? artCv.getContext('2d', { alpha: false }) : null;
+let cover = true, coverPic = null, coverAt = 0;   // until the first play the finished opening picture is shown, not the empty page it grows from
+let artDpr = Math.min(2, window.devicePixelRatio || 1), artMs = 0, artN = 0, idle = 0, idleAt = 0, artLast = '';
+function artSize() {
+  const w = Math.max(2, Math.round(artCv.clientWidth * artDpr)), h = Math.max(2, Math.round(artCv.clientHeight * artDpr));
+  if (artCv.width !== w || artCv.height !== h) { artCv.width = w; artCv.height = h; }
+}
+function paintArt(t) {
+  // paused: the picture keeps breathing (waves, stars, light), the song does not move
+  const p = performance.now(), dt = Math.min(.1, (p - idleAt) / 1000);
+  if (!RENDER && active.paused && !seeking) { if (p - idleAt < 32) return; idle += dt; }
+  idleAt = p;
+  artSize();
+  const t0 = performance.now();
+  try {
+    if (cover && !RENDER && (t > .05 || !active.paused)) {   // the song starts: keep the cover for half a second and let the song come through it
+      cover = false; if (t < 1) { coverPic = document.createElement('canvas'); coverPic.width = artCv.width; coverPic.height = artCv.height; ART.frame(coverPic.getContext('2d', { alpha: false }), coverPic.width, coverPic.height, ART.coverT, { idle }); coverAt = p; }
+    }
+    ART.frame(artG, artCv.width, artCv.height, cover && !RENDER ? ART.coverT : t, { idle });
+    if (coverPic) { const k = 1 - (p - coverAt) / 550; if (k <= 0) coverPic = null; else { artG.save(); artG.setTransform(1, 0, 0, 1, 0, 0); artG.globalAlpha = k * k * (3 - 2 * k); artG.drawImage(coverPic, 0, 0, artCv.width, artCv.height); artG.restore(); } }
+  }
+  catch (e) { console.error('drawing failed, back to emoji:', e); artOk = false; setPics(picsMode === 'none' ? 'none' : 'emoji', false); document.querySelector('[data-pics="art"]').hidden = true; return; }
+  // a slow phone gets a slightly softer picture instead of a jerky one
+  artMs += performance.now() - t0; if (++artN === 40) { const avg = artMs / artN; if (avg > 20 && artDpr > .8) artDpr = Math.max(.75, artDpr * .8); artMs = artN = 0; }
+}
+/* paint the coming pictures ahead of time, off screen, so that no picture has to build its scenery at the moment it appears.
+   One step at a time and only when the page is idle; while the song plays only the very next picture is prepared, and never during a transition */
+const warm = { cv: null, g: null, done: new Set(), on: false };
+function warmNext() {
+  if (!artOn || document.hidden) return null; const B = ART.song.beats, now = active.currentTime || 0, playing = !active.paused; let j0 = 0; for (let j = 0; j < B.length; j++) if (B[j].t0 <= now) j0 = j;
+  if (playing && B[j0 + 1] && (now < B[j0].t0 + B[j0].D || B[j0 + 1].t0 - now < .5)) return null;
+  for (let i = 0; i < B.length; i++) { const j = playing ? j0 + 1 + i : (j0 + i) % B.length, b = B[j]; if (!b || (playing && i > 0)) break; const a = B[j - 1]; for (const [k, t] of [[(a ? a.k : '') + '>' + b.k, b.t0 + b.D * .5], [b.k + '1', b.t0 + b.D + (b.t1 - b.t0 - b.D) * .25], [b.k + '2', b.t0 + b.D + (b.t1 - b.t0 - b.D) * .8]]) if (!warm.done.has(k)) return [k, Math.min(t, SONG.duration)]; }
+  return null;
+}
+function warmUp() {
+  if (warm.on || RENDER || !artOk || window.__nowarm) return; warm.on = true;
+  const idleCall = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 60);
+  const step = () => { if (!artOk) return; const n = warmNext(); if (!n) return void setTimeout(() => idleCall(step), 400);
+    if (!warm.cv) { warm.cv = document.createElement('canvas'); warm.g = warm.cv.getContext('2d', { alpha: false }); } if (warm.cv.width !== artCv.width || warm.cv.height !== artCv.height) { warm.cv.width = artCv.width; warm.cv.height = artCv.height; }
+    warm.done.add(n[0]); try { ART.frame(warm.g, warm.cv.width, warm.cv.height, n[1]); } catch (e) { console.warn('warm up', n[0], e.message); } setTimeout(() => idleCall(step), 40); };
+  setTimeout(() => idleCall(step), 500);
+}
+const thumbs = new Map();
+function thumbFor(ln, w, h) {
+  const k = ART.song.def.lines[ART.key(ln)], id = k + w;
+  if (!thumbs.has(id)) { const c = document.createElement('canvas'); c.width = w; c.height = h; ART.thumb(c.getContext('2d'), w, h, k); thumbs.set(id, c); }
+  return thumbs.get(id);
+}
+function copyThumb(cv, ln, w, h) { cv.width = w; cv.height = h; try { cv.getContext('2d').drawImage(thumbFor(ln, w, h), 0, 0); } catch (e) { console.warn(e.message); } }
+let thumbsStarted = false;
+function drawThumbs() {
+  if (thumbsStarted || !artOk) return; thumbsStarted = true;
+  let i = 0; const next = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 30);
+  const step = () => { if (i >= SONG.lines.length) return; copyThumb(chips[i].querySelector('canvas'), SONG.lines[i], 112, 112); i++; next(step); };
+  next(step);
+}
+let picsMode = 'art';
+function setPics(mode, save = true) {
+  picsMode = mode === 'none' ? 'none' : mode === 'art' && artOk ? 'art' : 'emoji';
+  artOn = picsMode === 'art';
+  document.body.classList.toggle('art', artOn);
+  document.body.classList.toggle('nopics', picsMode === 'none');
+  document.querySelectorAll('[data-pics]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pics === picsMode)));
+  if (save) try { localStorage.setItem('mv-pics', mode); } catch (e) {}
+  if (artOn) { drawThumbs(); warmUp(); }
+  shown.key = ''; shown.cur = '';
+}
+
+/* ---------- story strip ---------- */
+const chips = [];
+(function buildStrip() {
+  const strip = $('strip');
+  let lastSec = -1;
+  SONG.lines.forEach((ln, i) => {
+    if (lastSec !== -1 && ln.sec !== lastSec) { const s = document.createElement('span'); s.className = 'sep'; strip.appendChild(s); }
+    lastSec = ln.sec;
+    const b = document.createElement('button');
+    b.className = 'chip future';
+    b.setAttribute('aria-label', `שורה ${i + 1}`);
+    b.innerHTML = `<img alt="" src="${img(ln.icons[0])}"><canvas></canvas>`;
+    b.addEventListener('click', () => seekTo(Math.max(0, ln.s - 1.2)));
+    strip.appendChild(b);
+    chips.push(b);
+  });
+})();
+
+/* ---------- state for a time t (pure: the MP4 renderer calls the same function) ---------- */
+function stateAt(t) {
+  const L = SONG.lines;
+  let idx = -1;
+  for (let i = 0; i < L.length; i++) { if (L[i].s - LEAD <= t) idx = i; else break; }
+  if (idx === -1) return { kind: 'intro', next: 0 };
+  const ln = L[idx], nx = L[idx + 1];
+  if (!nx && t > ln.e + 2.0) return { kind: 'outro', idx };
+  if (nx && t > ln.e + 0.9 && (nx.s - LEAD) - t > GAP_CUE - 0.9 && (nx.s - ln.e) > GAP_CUE) return { kind: 'gap', idx, next: idx + 1 };
+  return { kind: 'line', idx };
+}
+
+function passageAt(st) {
+  if (st.kind !== 'gap') return null;
+  const a = SONG.lines[st.idx].e, b = SONG.lines[st.next].s;
+  return (SONG.passages || []).find(p => p.s < b && p.e > a) || null;
+}
+
+function paint(t) {
+  const st = stateAt(t);
+  if (artOn) paintArt(t);
+  const stage = $('stage');
+  const key = st.kind + ':' + (st.idx ?? -1) + ':' + lyricsOn;
+  const changed = key !== shown.key;
+  const L = SONG.lines;
+
+  if (st.kind === 'line') {
+    const ln = L[st.idx];
+    if (changed) {
+      stage.classList.remove('cueing');
+      const pics = $('pics');
+      pics.className = 'pics n' + Math.min(3, ln.icons.length);
+      pics.innerHTML = ln.icons.map(cp => `<img alt="" src="${img(cp)}">`).join('');
+      $('sec').textContent = SONG.sections[ln.sec]?.label || '';
+      document.documentElement.style.setProperty('--glow', SONG.sections[ln.sec]?.type === 'chorus' ? '240,140,0' : '67,97,238');
+      buildNow(ln);
+      buildNext(L[st.idx + 1]);
+    }
+    // the pictures pop in and then float gently
+    const k = (t - (ln.s - LEAD)) / 0.42;
+    [...$('pics').children].forEach((el, j) => {
+      const p = clamp01(k - j * 0.25);
+      const s = 0.55 + 0.45 * easeOutBack(p);
+      const y = Math.sin(t * 1.6 + j * 1.3) * 5 * p;
+      el.style.opacity = String(clamp01(p * 1.6));
+      el.style.transform = `translateY(${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
+    });
+    paintWords(ln, t);
+    $('count').textContent = `שורה ${st.idx + 1} מתוך ${L.length}`;
+    $('artcue').textContent = '';
+  } else {
+    if (changed) {
+      stage.classList.add('cueing');
+      const nxIdx = st.kind === 'gap' ? st.next : (st.kind === 'intro' ? 0 : -1);
+      const nx = nxIdx >= 0 ? L[nxIdx] : null;
+      const P = passageAt(st);  // a declared non-Hebrew passage (a Yiddish verse) sung inside this break
+      $('cueBig').textContent = st.kind === 'intro' ? SONG.title : (st.kind === 'outro' ? 'סוף השיר' : (P ? P.label : 'מעבר מוזיקלי'));
+      $('cueMini').innerHTML = (st.kind === 'intro' ? SONG.intro : st.kind === 'outro' ? SONG.intro : [P ? P.icon : '1f3b6'])
+        .map(cp => `<img alt="" src="${img(cp)}">`).join('');
+      $('sec').textContent = st.kind === 'intro' ? 'פתיחה' : st.kind === 'outro' ? '' : (P ? P.label : 'מעבר');
+      document.documentElement.style.setProperty('--glow', '120,90,220');
+      $('now').className = 'now';
+      $('now').innerHTML = st.kind === 'outro' ? '' : '<span class="gap">♪ ♪ ♪</span>';
+      buildNext(nx);
+      $('count').textContent = '';
+    }
+    let msg = '';
+    if (st.kind === 'intro' || st.kind === 'gap') {
+      const nx = L[st.kind === 'intro' ? 0 : st.next];
+      const left = Math.ceil(nx.s - t);
+      msg = left <= 6 ? `השורה הבאה בעוד ${left}` : (passageAt(st)?.note || 'מקשיבים למוזיקה...');
+      if (st.kind === 'intro' && left > 6) msg = `${SONG.lines.length} שורות, תמונה לכל שורה`;
+    } else {
+      msg = lyricsOn ? 'עכשיו נסו לשיר אותו שוב בלי מילים' : 'כל הכבוד!';
+    }
+    $('cueMsg').textContent = msg;
+    if (artOn) $('artcue').textContent = st.kind === 'gap' || (st.kind === 'intro' && !msg.startsWith(`${SONG.lines.length} `)) ? msg : '';
+  }
+
+  // the strip follows the song
+  const cur = st.kind === 'line' ? st.idx : (st.kind === 'outro' ? L.length : (st.kind === 'gap' ? st.idx : -1));
+  const curKey = cur + ':' + st.kind;
+  if (curKey !== shown.cur) {
+    chips.forEach((c, i) => {
+      c.classList.toggle('cur', i === cur && st.kind === 'line');
+      c.classList.toggle('future', i > cur);
+    });
+    const target = chips[Math.max(0, Math.min(chips.length - 1, cur))];
+    if (target) centerChip(target);
+    $('stripPos').textContent = cur >= 0 && cur < L.length ? `${cur + 1} / ${L.length}` : '';
+  }
+  shown = { key, cur: curKey };
+
+  const dur = SONG.duration;
+  $('progress').firstElementChild.style.width = (100 * t / dur).toFixed(2) + '%';
+  if (!RENDER) {
+    $('time').textContent = `${fmt(t)} / ${fmt(dur)}`;
+    if (!seeking) $('seek').value = String(Math.round(1000 * t / dur));
+  }
+}
+
+function centerChip(el) {
+  const strip = $('strip');
+  const sr = strip.getBoundingClientRect(), er = el.getBoundingClientRect();
+  const delta = (er.left + er.width / 2) - (sr.left + sr.width / 2);
+  strip.style.scrollBehavior = RENDER ? 'auto' : 'smooth';
+  strip.scrollLeft += delta;
+}
+
+const blankFor = w => `<span class="blank" style="width:${(0.42 * Math.max(2, [...w].length) + 0.4).toFixed(2)}em"><i></i></span>`;
+function buildNow(ln) {
+  const now = $('now');
+  now.className = ln.card ? 'now card' : 'now';
+  if (ln.card) {  // a fast run: every row of it at once, still, no word lights up
+    now.innerHTML = '';
+    ln.card.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      if (lyricsOn) row.textContent = r; else row.innerHTML = r.split(' ').map(blankFor).join('');
+      now.appendChild(row);
+    });
+    return;
+  }
+  if (lyricsOn) {
+    now.innerHTML = ln.words.map(w => `<span class="w">${w.w}</span>`).join(' ');
+  } else {
+    now.innerHTML = ln.words.map(w => `<span class="blank" style="width:${(0.42 * Math.max(2, [...w.w].length) + 0.4).toFixed(2)}em"><i></i></span>`).join('');
+  }
+}
+function paintWords(ln, t) {
+  if (ln.card) return;
+  const els = $('now').children;
+  ln.words.forEach((w, i) => {
+    const el = els[i]; if (!el) return;
+    if (lyricsOn) {
+      el.classList.toggle('done', t >= w.e);
+      el.classList.toggle('on', t >= w.s - 0.08 && t < w.e);
+    } else {
+      const p = clamp01((t - w.s) / Math.max(0.15, w.e - w.s));
+      el.firstElementChild.style.width = (p * 100).toFixed(1) + '%';
+      el.classList.toggle('done', p >= 1);
+    }
+  });
+}
+function buildNext(nx) {
+  const el = $('next');
+  if (!nx) { el.innerHTML = ''; return; }
+  el.innerHTML = `<span class="lbl">הבא</span>${nx.icons.map(cp => `<img alt="" src="${img(cp)}">`).join('')}${artOn ? '<canvas></canvas>' : ''}<span class="txt"></span>`;
+  if (artOn) copyThumb(el.querySelector('canvas'), nx, 112, 86);
+  el.querySelector('.txt').textContent = nx.card ? nx.card.join(' / ') : nx.words.map(w => w.w).join(' ');
+}
+
+/* ---------- clock ---------- */
+function nowT() {
+  if (RENDER) return renderT;
+  const a = active, ct = a.currentTime, p = performance.now();
+  if (ct !== clock.last) { clock = { t: ct, at: p, last: ct }; }
+  if (a.paused) return ct;
+  return Math.min(clock.t + (p - clock.at) / 1000, ct + 0.35);
+}
+function loop() {
+  let t = nowT();
+  // A-B: crossing the end of the part while playing jumps back to its start (a manual jump past the end does not)
+  if (AB.a !== null && AB.b !== null && !active.paused && !seeking && AB.last < AB.b && t >= AB.b) { seekTo(AB.a); t = AB.a; }
+  AB.last = t;
+  paint(t); requestAnimationFrame(loop);
+}
+
+/* ---------- A-B: repeat one part of the song, by whole lines ---------- */
+const AB = { ia: -1, ib: -1, a: null, b: null, last: 0, sec: -1 };
+/* the song's parts in order, from each line's section; a chorus sung several times is numbered */
+function secRuns() {
+  const L = SONG.lines, S = SONG.sections || [], out = [];
+  L.forEach((l, i) => { const r = out[out.length - 1]; if (r && r.k === l.sec) r.b = i; else out.push({ k: l.sec, a: i, b: i }); });
+  const nCh = out.filter(r => S[r.k] && S[r.k].type === 'chorus').length; let c = 0;
+  out.forEach(r => { const s = S[r.k] || {}; r.label = s.type === 'chorus' ? (nCh > 1 ? `פזמון ${++c}` : 'פזמון') : (s.label || 'קטע'); });
+  return out;
+}
+const SECS = secRuns();
+function secLoop(i) {
+  if (AB.sec === i) { abClear(); return; } // a second tap stops the repeat; the song plays on
+  const L = SONG.lines, r = SECS[i];
+  AB.ia = r.a; AB.ib = r.b; AB.sec = i;
+  AB.a = Math.max(0, L[r.a].s - 1.0); AB.b = Math.min(SONG.duration - 0.05, L[r.b].e + 0.5);
+  seekTo(AB.a); AB.last = AB.a; active.play().catch(() => {}); abShow();
+}
+function abLineFrom(t) { // A = the line about to be sung (a tap on the strip lands 1.2 s before its line)
+  const L = SONG.lines; let i = 0;
+  for (let k = 0; k < L.length; k++) if (L[k].s - 1.3 <= t) i = k;
+  return i;
+}
+function abLineTo(t) { // B = the line just sung, even when B is pressed a moment after it ends
+  const L = SONG.lines; let i = 0;
+  for (let k = 0; k < L.length; k++) if (L[k].s <= t + 0.3) i = k;
+  return i;
+}
+function abSet(which) {
+  const L = SONG.lines, t = nowT(); AB.sec = -1;
+  if (which === 'a') AB.ia = abLineFrom(t); else AB.ib = abLineTo(t);
+  if (AB.ia >= 0 && AB.ib >= 0 && AB.ib < AB.ia) [AB.ia, AB.ib] = [AB.ib, AB.ia];
+  AB.a = AB.ia >= 0 ? Math.max(0, L[AB.ia].s - 1.0) : null;
+  AB.b = AB.ib >= 0 ? Math.min(SONG.duration - 0.05, L[AB.ib].e + 0.5) : null;
+  if (AB.a !== null && AB.b !== null && which === 'b') { seekTo(AB.a); AB.last = AB.a; } // the part starts over at once, so it is heard right away
+  abShow();
+}
+function abClear() { AB.ia = AB.ib = -1; AB.a = AB.b = null; AB.sec = -1; abShow(); }
+function abShow() {
+  const on = AB.a !== null && AB.b !== null, d = SONG.duration;
+  $('abA').setAttribute('aria-pressed', String(AB.ia >= 0));
+  $('abB').setAttribute('aria-pressed', String(AB.ib >= 0));
+  $('abX').disabled = AB.ia < 0 && AB.ib < 0;
+  chips.forEach((c, i) => c.classList.toggle('inloop', on ? i >= AB.ia && i <= AB.ib : i === AB.ia || i === AB.ib));
+  const band = $('abBand'); band.hidden = !on;
+  if (on) { // in pixels, at least 14 wide: a few lines of a long song are only a sliver of a phone's seek bar
+    const W = $('seek').clientWidth - 16, raw = W * (AB.b - AB.a) / d, w = Math.max(14, raw);
+    band.style.left = `${(8 + W * AB.a / d - (w - raw) / 2).toFixed(1)}px`; band.style.width = `${w.toFixed(1)}px`;
+  }
+  document.querySelectorAll('[data-sec]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sec === AB.sec)));
+  const h = $('abHint'); h.classList.toggle('on', on);
+  h.textContent = on && AB.sec >= 0 ? `חוזרים על ${SECS[AB.sec].label} שוב ושוב.` : on ? (AB.ia === AB.ib ? `חוזרים על שורה ${AB.ia + 1} שוב ושוב.` : `חוזרים על שורות ${AB.ia + 1} עד ${AB.ib + 1} שוב ושוב.`)
+    : AB.ia >= 0 ? `התחלה: שורה ${AB.ia + 1}. עכשיו לחצו "עד כאן" כשהקטע נגמר.`
+    : AB.ib >= 0 ? `סוף: שורה ${AB.ib + 1}. עכשיו בחרו את שורת ההתחלה ולחצו "מכאן".`
+    : 'לתרגול קטע: "מכאן" בתחילתו, "עד כאן" בסופו, והוא יחזור שוב ושוב.';
+}
+
+/* ---------- controls ---------- */
+function seekTo(t) {
+  t = Math.max(0, Math.min(SONG.duration - 0.2, t));
+  active.currentTime = t;
+  clock = { t, at: performance.now(), last: -1 };
+  shown.key = '';
+}
+function setPlayIcon() {
+  const playing = !active.paused;
+  $('playIcon').innerHTML = playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  $('play').setAttribute('aria-label', playing ? 'השהה' : 'נגן');
+}
+function setStatus(txt, err) { const s = $('status'); s.textContent = txt; s.classList.toggle('err', !!err); }
+
+function setLyrics(on) {
+  lyricsOn = on;
+  document.body.classList.toggle('nolyrics', !on);
+  document.querySelectorAll('[data-lyrics]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.lyrics === '1') === on)));
+  try { localStorage.setItem('mv-lyrics', on ? '1' : '0'); } catch (e) {}
+  shown.key = '';
+}
+let pending = null; // the recording being switched to while it loads (the old one keeps playing meanwhile)
+function setAudio(mode) {
+  const next = elFor(mode);
+  audioMode = mode;
+  document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === mode)));
+  try { localStorage.setItem('mv-audio', mode); } catch (e) {}
+  showParts();
+  if (next === active) { pending = null; return; }
+  const label = audioLabel();
+  const swap = () => {
+    if (pending !== next) return; // another choice came in while this one loaded
+    pending = null;
+    const t = nowT(), wasPlaying = !active.paused, prev = active;
+    prev.pause(); active = next;
+    try { active.currentTime = t; } catch (e) {}
+    clock = { t, at: performance.now(), last: -1 };
+    if (wasPlaying) { active.play().catch(() => {}); setStatus('מנגן: ' + label); }
+    else setStatus(`נבחר: ${label}. לחצו על הניגון.`);
+    setPlayIcon();
+  };
+  pending = next;
+  if (next.readyState >= 1) swap();
+  else { setStatus(`טוען את ${label}...`); next.addEventListener('loadedmetadata', swap, { once: true }); }
+}
+function setPart(v) {
+  part = v;
+  try { localStorage.setItem('mv-part', v); } catch (e) {}
+  setAudio('vocals'); // a part is heard with the singing, so picking one also turns the singing on
+}
+function showParts() {
+  $('partRow').hidden = false; $('partSeg').hidden = !PARTS.length; $('partNone').hidden = !!PARTS.length && !SONG.partsNote;
+  if (PARTS.length && SONG.partsNote) $('partNone').textContent = SONG.partsNote; // a song whose separate voices cover only some of its parts says which (al-diuna, 25-Dec)
+  document.querySelectorAll('[data-part]').forEach(b => b.setAttribute('aria-pressed', String(audioMode === 'vocals' && b.dataset.part === part)));
+}
+let began = false;
+function ready() {
+  if (began) return;
+  const v = elFor('vocals'), okV = v.readyState >= 3, okP = A.playback.readyState >= 3;
+  if (okV && okP) setStatus(`מוכן: ${audioLabel()}. לחצו על הניגון.`); // names what is picked (a part's load must not hide the choice)
+  else setStatus(`טוען את השמע... ${okV ? 'השירה מוכנה' : 'שירה'} · ${okP ? 'הפלייבק מוכן' : 'פלייבק'}`);
+}
+function wire(a) {
+  a.addEventListener('play', setPlayIcon);
+  a.addEventListener('pause', setPlayIcon);
+  a.addEventListener('pause', () => { if (a === active && !a.ended) setStatus('בהשהיה. לחצו על הניגון כדי להמשיך.'); });
+  a.addEventListener('play', () => { began = true; });
+  a.addEventListener('ended', () => {
+    if (a === active && AB.a !== null && AB.b !== null) { seekTo(AB.a); AB.last = AB.a; active.play().catch(() => {}); return; } // a part that ends with the song still repeats
+    if (a !== active) return;
+    seekTo(0); active.play().then(() => setStatus('השיר נגמר ומתחיל שוב מההתחלה. לעצירה לחצו על ההשהיה.')) // starts over by itself until stop is pressed
+      .catch(() => { setPlayIcon(); setStatus('השיר נגמר. לחצו על הניגון כדי לשמוע שוב.'); });
+  });
+  a.addEventListener('error', () => { if (a === active || a === pending) setStatus('לא הצלחנו לטעון את השמע. רעננו את הדף.', true); });
+  a.addEventListener('canplay', ready); a.addEventListener('progress', ready);
+}
+
+if (!RENDER) {
+  // a tap on the picture plays or pauses, like a video (Ziv 23-Dec); a sign in the middle shows what the tap did
+  $('stage').addEventListener('click', () => {
+    const f = $('tapflash'), wasPaused = active.paused; $('play').click();
+    f.innerHTML = wasPaused ? '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+  });
+  $('play').addEventListener('click', () => {
+    if (active.paused) {
+      active.play().then(() => setStatus('מנגן: ' + audioLabel()))
+        .catch(() => setStatus('הדפדפן חסם את הניגון. לחצו שוב על כפתור הניגון.', true));
+    } else active.pause();
+  });
+  $('prev').addEventListener('click', () => {
+    const t = nowT(), L = SONG.lines;
+    let i = L.findIndex(l => l.s - LEAD > t) - 1; if (i < 0) i = L.length - 1;
+    const st = stateAt(t);
+    if (st.kind === 'line' && t - L[st.idx].s < 1.2) i = st.idx - 1; else if (st.kind === 'line') i = st.idx;
+    seekTo(i >= 0 ? L[i].s - 1.0 : 0);
+  });
+  $('nextBtn').addEventListener('click', () => {
+    const t = nowT(), L = SONG.lines;
+    const i = L.findIndex(l => l.s - LEAD > t + 0.05);
+    if (i >= 0) seekTo(L[i].s - 1.0);
+  });
+  const seek = $('seek');
+  seek.addEventListener('input', () => { seeking = true; paint(seek.value / 1000 * SONG.duration); });
+  seek.addEventListener('change', () => { seekTo(seek.value / 1000 * SONG.duration); seeking = false; });
+  document.querySelectorAll('[data-lyrics]').forEach(b => b.addEventListener('click', () => setLyrics(b.dataset.lyrics === '1')));
+  document.querySelectorAll('[data-pics]').forEach(b => b.addEventListener('click', () => setPics(b.dataset.pics)));
+  document.querySelectorAll('[data-audio]').forEach(b => b.addEventListener('click', () => setAudio(b.dataset.audio)));
+  $('abA').addEventListener('click', () => abSet('a'));
+  $('abB').addEventListener('click', () => abSet('b'));
+  $('abX').addEventListener('click', abClear);
+  if (SECS.length > 1) {
+    $('secBtns').innerHTML = SECS.map((r, i) => `<button data-sec="${i}" aria-pressed="false">${r.label}</button>`).join('');
+    $('secBtns').querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => secLoop(+b.dataset.sec)));
+    $('secRow').hidden = false;
+  }
+  addEventListener('resize', () => { if (AB.a !== null && AB.b !== null) abShow(); });
+  abShow();
+  wire(A.vocals); wire(A.playback); // a part's recording is wired when it is first made (partEl)
+  if (PARTS.length) {
+    const seg = $('partSeg'); seg.style.setProperty('--n', PARTS.length + 1);
+    seg.innerHTML = ['all', ...PARTS].map(v => `<button data-part="${v}" aria-pressed="false">${v === 'all' ? 'כולם' : VNAME[v]}</button>`).join('');
+    seg.querySelectorAll('[data-part]').forEach(b => b.addEventListener('click', () => setPart(b.dataset.part)));
+  }
+  showParts();
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); $('play').click(); } });
+  setLyrics(lyricsOn);
+  document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === audioMode)));
+  ready();
+  let wantPics = qs.get('pics'); try { wantPics = wantPics || localStorage.getItem('mv-pics'); } catch (e) {}
+  $('picsRow').hidden = false; document.querySelector('[data-pics="art"]').hidden = !artOk; // no drawing: emoji or no pictures
+  setPics(wantPics === 'emoji' || wantPics === 'none' ? wantPics : 'art', false);
+  requestAnimationFrame(loop);
+} else {
+  setLyrics(lyricsOn);
+  window.__render = t => { renderT = t; paint(t); };
+  window.__render(0);
+}
+</script>
+</body>
+</html>
