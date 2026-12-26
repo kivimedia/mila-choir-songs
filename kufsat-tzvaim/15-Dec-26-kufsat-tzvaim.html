@@ -669,16 +669,24 @@ function setLyrics(on) {
   shown.key = '';
 }
 let pending = null; // the recording being switched to while it loads (the old one keeps playing meanwhile)
+let dropWait = null; // stops listening for the recording that was being switched to
+function choiceOf(el) { // what a recording is, in terms of the buttons
+  if (el === A.playback) return ['playback', part];
+  const k = Object.keys(A).find(k => A[k] === el) || 'vocals';
+  return ['vocals', k.startsWith('p:') ? k.slice(2) : 'all'];
+}
 function setAudio(mode) {
   const next = elFor(mode);
   audioMode = mode;
   document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === mode)));
   try { localStorage.setItem('mv-audio', mode); } catch (e) {}
   showParts();
+  if (dropWait) dropWait();
   if (next === active) { pending = null; return; }
   const label = audioLabel();
   const swap = () => {
     if (pending !== next) return; // another choice came in while this one loaded
+    if (dropWait) dropWait();
     pending = null;
     const t = nowT(), wasPlaying = !active.paused, prev = active;
     prev.pause(); active = next;
@@ -689,8 +697,23 @@ function setAudio(mode) {
     setPlayIcon();
   };
   pending = next;
-  if (next.readyState >= 1) swap();
-  else { setStatus(`טוען את ${label}...`); next.addEventListener('loadedmetadata', swap, { once: true }); }
+  if (next.readyState >= 1 && !next.error) { swap(); return; }
+  setStatus(`טוען את ${label}...`);
+  let tries = 0;
+  const failed = () => { // one more try, and then the buttons go back to what is really playing
+    if (pending !== next) return;
+    if (tries++ < 1) { setStatus(`טוען שוב את ${label}...`); next.load(); return; }
+    dropWait(); pending = null;
+    [audioMode, part] = choiceOf(active);
+    document.querySelectorAll('[data-audio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audio === audioMode)));
+    try { localStorage.setItem('mv-audio', audioMode); localStorage.setItem('mv-part', part); } catch (e) {}
+    showParts();
+    setStatus(`לא הצלחנו לטעון את ${label}. נשארנו עם ${audioLabel()}. אפשר ללחוץ שוב כדי לנסות.`, true);
+  };
+  dropWait = () => { next.removeEventListener('loadedmetadata', swap); next.removeEventListener('error', failed); dropWait = null; };
+  next.addEventListener('loadedmetadata', swap);
+  next.addEventListener('error', failed);
+  if (next.error || next.networkState !== 2) next.load(); // it failed before, or nothing is loading it: no event would ever come
 }
 function setPart(v) {
   part = v;
@@ -719,7 +742,7 @@ function wire(a) {
     seekTo(0); active.play().then(() => setStatus('השיר נגמר ומתחיל שוב מההתחלה. לעצירה לחצו על ההשהיה.')) // starts over by itself until stop is pressed
       .catch(() => { setPlayIcon(); setStatus('השיר נגמר. לחצו על הניגון כדי לשמוע שוב.'); });
   });
-  a.addEventListener('error', () => { if (a === active || a === pending) setStatus('לא הצלחנו לטעון את השמע. רעננו את הדף.', true); });
+  a.addEventListener('error', () => { if (a === active) setStatus('לא הצלחנו לטעון את השמע. לחצו שוב על הניגון.', true); }); // a recording being switched to is retried in setAudio
   a.addEventListener('canplay', ready); a.addEventListener('progress', ready);
 }
 
@@ -732,6 +755,7 @@ if (!RENDER) {
   });
   $('play').addEventListener('click', () => {
     if (active.paused) {
+      if (active.error) { const t = nowT(); active.load(); active.currentTime = t; } // it failed to load earlier: try again
       active.play().then(() => setStatus('מנגן: ' + audioLabel()))
         .catch(() => setStatus('הדפדפן חסם את הניגון. לחצו שוב על כפתור הניגון.', true));
     } else active.pause();
